@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!--ml:start--><title>Mesa Llena</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a grocery planner a Táchira supermarket would ship
+   IDEA a checkout flow: stepper with live answers, sticky action bar, order summary
+   PICTURE the totals card and the ticket with barcode; product drawings kept small and square
+   COLOUR white ground, near-black ink, orange brand, cobalt total card, yellow meter
+   TYPE Geist for everything, tabular numbers for money
+   LAYOUT laptop: step list left + question; result: summary + blue total card, sticky tabs. Phone: one column, step bar on top, action bar fixed at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#1b1720,#f3f0f5);--mute:light-dark(#6b6472,#a59fab);--line:light-dark(#e8e4eb,#2d2832);--well:light-dark(#f5f3f7,#211d26);--card:light-dark(#ffffff,#17141a);--brand:#ff5a1f;--brand2:#e8480f;--orange:var(--brand);--blue:#2747d8;--yel:#ffc42e;--pink:#e5197e;--bad:light-dark(#c8241a,#ff7a6e);--r:10px;--gut:max(4vw,16px)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;margin:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+button{font-family:inherit}
+.ic{display:block;width:100%;height:100%}
+.ic .o{stroke:#1b1720;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ic text{font-family:Geist,sans-serif;font-weight:700}
+.bub{display:grid;place-items:center;border-radius:8px;background:var(--well);flex:none;width:44px;height:44px;padding:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;height:60px;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.logo svg{width:30px;height:30px;flex:none}
+.bar-note{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .seg{margin-left:auto}
+.wz{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;padding:32px max(var(--gut),env(safe-area-inset-right,0px)) 130px max(var(--gut),env(safe-area-inset-left,0px))}
+.steps ol{list-style:none;margin:0;padding:0;position:sticky;top:84px;display:grid;gap:2px}
+.steps button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:7px 10px;cursor:pointer}
+.steps button:hover{background:var(--well)}
+.steps button[aria-current=step]{background:var(--well)}
+.steps .n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:1px}
+.steps .done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.steps [aria-current=step] .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps .sx{display:grid}
+.steps b{font-size:14px;font-weight:600}
+.steps small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q{max-width:780px}
+.q h1{font-size:clamp(28px,3.4vw,40px);outline:none}
+.lede{color:var(--mute);margin:10px 0 28px;font-size:17px;max-width:60ch}
+.mprog{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 44px 10px 10px;cursor:pointer;min-height:66px;position:relative;transition:border-color .12s,box-shadow .12s}
+.tile:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.tile[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.tile::after{content:"";position:absolute;right:14px;top:50%;width:18px;height:18px;margin-top:-9px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,var(--line));border-radius:5px;background:var(--card) center/12px no-repeat}
+.tile.one::after{border-radius:50%}
+.tile[aria-pressed=true]::after{background-color:var(--brand);border-color:var(--brand);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tile.one[aria-pressed=true]::after{background-image:none;box-shadow:inset 0 0 0 4px var(--card)}
+.tile .tx{display:grid;gap:2px}
+.tile b{font-size:15px;font-weight:600;line-height:1.25}
+.tile small{color:var(--mute);font-size:13px;line-height:1.35}
+.grp{font-size:15px;font-weight:600;letter-spacing:0;margin:28px 0 10px}
+.grp:first-child{margin-top:0}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:640px}
+.dbtn{height:64px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.dbtn:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.dbtn[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{font:16px Geist,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 18%,var(--line));border-radius:8px;padding:0 12px;height:44px;width:100%}
+input[type=checkbox]{height:18px;width:18px;padding:0;accent-color:var(--brand);flex:none}
+input:focus,select:focus,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.extra{margin-top:20px;max-width:460px}
+.pp{display:grid;gap:8px;max-width:520px}
+.stp{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.stp .tx{flex:1;display:grid}
+.stp b{font-size:16px;font-weight:600}
+.stp small{color:var(--mute);font-size:13px}
+.ctr{display:flex;align-items:center;gap:4px}
+.ctr button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.ctr button:hover{background:var(--well)}
+.ctr button:disabled{opacity:.35;cursor:default}
+.ctr output{font-size:20px;font-weight:600;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--well);border-radius:9px;padding:3px;gap:2px}
+.seg button{font-size:14px;font-weight:500;border:0;background:none;color:var(--mute);padding:0 12px;height:34px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;max-width:600px}
+.bud .seg{height:44px;align-items:center}
+.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:600px;margin:16px 0 0}
+.conv div{background:var(--well);border-radius:8px;padding:10px 12px}
+.conv dt{font-size:13px;color:var(--mute)}
+.conv dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:600px;margin:28px 0 0;padding:16px;border:1px solid var(--line);border-radius:var(--r)}
+.rates legend{font-size:14px;font-weight:600;padding:0 6px}
+.hint{color:var(--bad);font-size:14px;margin:12px 0 0;min-height:1.3em}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.act-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:12px max(var(--gut),env(safe-area-inset-right,0px)) 12px max(var(--gut),env(safe-area-inset-left,0px))}
+#count{margin:0 auto 0 0;font-size:14px;color:var(--mute);padding-right:8px}
+#count b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#count.zero b{color:var(--bad)}
+.btn{font-size:15px;font-weight:600;padding:0 18px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.btn:hover{background:var(--well)}
+a.btn{text-decoration:none}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.main:hover{background:var(--brand2);border-color:var(--brand2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--well)}
+.btn.sm{height:36px;font-size:14px;padding:0 12px}
+.btn.wide{width:100%}
+.k{font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:0 5px;line-height:18px}
+.sum{border-bottom:1px solid var(--line)}
+.sum-g{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:48px;align-items:center;padding:36px max(var(--gut),env(safe-area-inset-right,0px)) 36px max(var(--gut),env(safe-area-inset-left,0px))}
+.sum h1{font-size:clamp(30px,3.8vw,44px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 24px;margin:22px 0 26px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-weight:600;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tcard{background:var(--blue);color:#fff;border-radius:14px;padding:24px}
+.tl{font-size:14px;color:#d6dcff}
+.tcard .big{display:block;font-size:clamp(32px,4vw,44px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:4px 0 6px}
+.tcard .alt{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:#d6dcff;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.22);margin:22px 0 10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--yel);border-radius:4px}
+.tcard.over .meter i{background:#ff8a7a}
+.tst{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#d6dcff}
+.tst b{color:#fff;font-weight:600;white-space:nowrap}
+.page{max-width:1240px;margin:0 auto;padding:0 max(var(--gut),env(safe-area-inset-right,0px)) 56px max(var(--gut),env(safe-area-inset-left,0px))}
+.warn{margin:24px 0 0;padding:12px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--bad) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--bad) 30%,var(--bg));font-size:15px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:calc(60px + env(safe-area-inset-top,0px));background:var(--bg);z-index:4;scrollbar-width:none}
+.tabs button{flex:none;font-size:15px;font-weight:600;padding:16px 0 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--brand)}
+.tabs .c{font-size:12px;background:var(--well);border-radius:99px;padding:1px 8px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.pane{padding-top:24px}
+.lead{margin:0 0 16px;color:var(--mute)}
+.lead.sm{font-size:14px;margin:8px 0 0}
+.empty{color:var(--mute);padding:24px 0}
+.cart{max-width:880px}
+.cart-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;color:var(--mute);font-size:14px}
+.cat{margin-bottom:28px}
+.cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.cat-h h3{font-size:16px;letter-spacing:-.01em}
+.cat-h span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row label{display:flex;gap:12px;align-items:center;cursor:pointer}
+.row .bub{width:40px;height:40px;padding:5px}
+.row b{font-weight:600;font-size:15px}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row.done b{text-decoration:line-through;color:var(--mute)}
+.row.done .bub{opacity:.4}
+.pu{display:grid;grid-template-columns:96px 6em;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.pu input{width:96px;height:36px;padding:0 8px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.sub{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 0 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tot small{display:block;text-align:right;font-size:14px;font-weight:400;color:var(--mute)}
+.home{margin-top:28px;padding:18px;border-radius:12px;background:var(--well)}
+.home h3{font-size:16px}
+.home p{margin:4px 0 12px;color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-flex;align-items:center;gap:8px;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px 4px 4px}
+.chips .bub{width:28px;height:28px;padding:3px}
+.day{display:grid;grid-template-columns:130px repeat(var(--n),minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dh h3{font-size:15px;font-weight:600;letter-spacing:0}
+.dh span{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-content:start;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:pointer}
+.slot:hover:not(:disabled){border-color:var(--brand)}
+.slot:disabled{cursor:default;background:var(--well)}
+.slot .bub{grid-row:span 3;width:40px;height:40px;padding:5px}
+.ml{font-size:12px;color:var(--mute);font-weight:600;display:flex;gap:6px;align-items:center}
+.ml::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.slot b{font-size:14px;font-weight:600;line-height:1.3}
+.slot .e{color:var(--mute);font-weight:500}
+.rm{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:grid;align-content:start}
+.art{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:124px;background:var(--ab);padding:12px}
+.art .big{width:96px;height:96px}
+.art .bub{background:#fff;margin-bottom:4px}
+.card .in{padding:16px;display:grid;gap:10px}
+.card h3{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.meta2{margin:0;font-size:13px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:6px;background:var(--well)}
+.mac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px}
+.mac span{padding:8px 4px;text-align:center;font-size:12px;color:var(--mute)}
+.mac span+span{border-left:1px solid var(--line)}
+.mac b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card details{font-size:14px}
+.card summary{cursor:pointer;font-weight:600}
+.card ul{margin:8px 0 0;padding-left:18px;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:36px 0 0;max-width:70ch}
+.caja{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start;max-width:1080px}
+.h2{font-size:24px}
+.caja .lead{margin:8px 0 20px}
+.ref{margin-top:20px;max-width:360px}
+.osum{border:1px solid var(--line);border-radius:12px;padding:20px;position:sticky;top:130px;background:var(--card)}
+.osum h3{font-size:17px}
+.osum ul{list-style:none;margin:14px 0 0;padding:0;max-height:280px;overflow:auto;border-top:1px solid var(--line)}
+.osum li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.osum li small{color:var(--mute)}
+.osum li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.osum .t{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:19px;padding-top:14px;font-variant-numeric:tabular-nums}
+.osum .alt{margin:2px 0 16px;font-size:13px;color:var(--mute);text-align:right}
+.stale{max-width:460px;margin:0 auto 16px;padding:12px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--yel) 22%,var(--bg));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
+.ticket{background:#fff;color:#1b1720;max-width:460px;margin:0 auto;border-radius:12px;padding:22px 22px 18px;border:1px solid #e3dfe6;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px -16px rgba(0,0,0,.3)}
+.tk-hd{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px dashed #cfc9d4}
+.tk-hd svg{width:36px;height:36px;flex:none}
+.tk-hd b{font-size:16px;display:block}
+.tk-hd small{color:#6b6472;font-size:13px}
+.tk-msg{text-align:center;font-size:15px;font-weight:600;margin:16px 0 10px}
+.bc{display:block;width:100%;height:100px}
+.tk-code{text-align:center;font-size:20px;font-weight:600;letter-spacing:.14em;margin:8px 0 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-rows{display:grid;gap:6px;padding-top:12px;border-top:1px dashed #cfc9d4;font-size:15px}
+.tk-rows div{display:flex;justify-content:space-between;gap:12px}
+.tk-rows span{color:#6b6472}
+.tk-rows b{text-align:right;font-weight:600}
+.tk-rows .tk-big b{font-size:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-rows small{color:#6b6472;text-align:right;display:block;width:100%}
+.tk-st{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:#fff4d1;font-size:14px;font-weight:600;text-align:center}
+.ticket details{margin-top:12px;font-size:14px}
+.ticket summary{cursor:pointer;font-weight:600}
+.ticket table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.ticket td{padding:5px 0;border-bottom:1px solid #eee9f1}
+.ticket td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+#ov{position:fixed;inset:0;background:rgba(18,12,24,.5);display:grid;place-items:center;padding:16px;z-index:8}
+.sheet{background:var(--bg);border-radius:14px;width:min(560px,100%);max-height:min(82vh,660px);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;box-shadow:0 24px 48px -12px rgba(0,0,0,.35)}
+.sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.sheet h3{font-size:18px}
+.sheet header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+#ovl{overflow-y:auto;padding:8px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+.opt .bub{grid-row:span 2}
+.opt b{font-weight:600;font-size:15px}
+.opt:hover{background:var(--well)}
+.opt.on{background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
+.opt small{color:var(--mute);font-size:13px;grid-column:2/-1}
+.opt span{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:500;z-index:9;white-space:nowrap}
+.art{position:relative}
+.fav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#1b1720;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.fav path{fill:none}
+.fav[aria-pressed=true]{color:var(--pink)}
+.fav[aria-pressed=true] path{fill:var(--pink)}
+.card ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.uses{display:flex;align-items:center;margin-left:auto;padding-left:12px;flex:none}
+.mini{width:28px;height:28px;border-radius:50%;background:var(--well);border:2px solid var(--bg);padding:3px;margin-left:-7px;display:grid}
+.more{font-size:12px;color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
+.slot{position:relative}
+.slot.free{background:var(--well);border-style:dashed}
+.lk{position:absolute;top:8px;right:8px;width:14px;height:14px;color:var(--brand)}
+.dh span+span{margin-top:2px}
+.ovacts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 10px 0}
+.ovn{margin:6px 10px 8px;font-size:13px;color:var(--mute)}
+.hs{display:inline-block;width:13px;height:13px;vertical-align:-1px;margin-right:5px;color:var(--pink)}
+.hs path{fill:var(--pink)}
+.mis{display:grid;gap:44px}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-h .c{font-size:13px;background:var(--well);border-radius:99px;padding:1px 9px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sec-h .btn{margin-left:auto}
+.rform{display:grid;gap:20px;max-width:720px;padding:20px;border:1px solid var(--line);border-radius:12px;margin-bottom:24px;background:var(--card)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.extra2{margin-top:20px;max-width:560px}
+.fs{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+.fs legend{font-weight:600;font-size:14px;padding:0;margin-bottom:8px}
+.chip{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;align-items:center}
+.qty{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:400}
+.qty input{text-align:right;font-variant-numeric:tabular-nums}
+.qty span{min-width:3.5em}
+.opt-l{font-weight:400;color:var(--mute)}
+textarea{font:16px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 18%,var(--line));border-radius:8px;padding:10px 12px;width:100%;resize:vertical}
+textarea:focus{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.uses{display:none}.irow{grid-template-columns:minmax(0,1fr) 130px}.irow .btn{grid-column:1/-1;justify-self:start}}
+.logo{background:none;border:0;padding:0;color:inherit;cursor:pointer;font-family:inherit;flex:none;white-space:nowrap}
+.bar .adm{margin-left:4px;flex:none}
+.off{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--pink);border-radius:5px;padding:0 6px;line-height:18px;vertical-align:1px;white-space:nowrap}
+.pu.ro{grid-template-columns:auto auto}
+.pu.ro span:first-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.sav{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:14px;font-weight:600;color:#fff}
+.ratenote{margin:20px 0 0;padding:12px 16px;border-radius:var(--r);background:var(--well);font-size:14px;max-width:600px}
+.wel{max-width:1240px;margin:0 auto;padding:48px max(var(--gut),env(safe-area-inset-right,0px)) 64px max(var(--gut),env(safe-area-inset-left,0px))}
+.wel-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center}
+.wel h1{font-size:clamp(34px,5vw,56px);line-height:1.03;letter-spacing:-.03em;max-width:15ch}
+.wel .lede{font-size:18px;margin:16px 0 28px;max-width:46ch}
+.btn.lg{height:52px;padding:0 26px;font-size:16px}
+.fine{margin:20px 0 0;font-size:13px;color:var(--mute)}
+.how{list-style:none;margin:0;padding:12px 24px;background:var(--blue);color:#fff;border-radius:16px}
+.how li{display:flex;gap:16px;padding:18px 0}
+.how li+li{border-top:1px solid rgba(255,255,255,.2)}
+.hn{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#1b1720;font-weight:700}
+.how b{font-size:17px}
+.how p{margin:4px 0 0;color:#d6dcff;font-size:15px}
+.offs{margin-top:56px}
+.offrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px}
+.offc{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;justify-items:start;background:var(--card)}
+.offc .off{margin:0}
+.offc b{font-weight:600}
+.offc small{color:var(--mute);font-variant-numeric:tabular-nums}
+.pubbox{display:grid;gap:10px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card);justify-items:start}
+.pubbox .hint{margin:0;min-height:0}
+.atools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.atools input[type=search]{max-width:320px;flex:1 1 220px}
+.atools .seg{height:44px;align-items:center}
+.scroll{overflow-x:auto}
+.atab{width:100%;border-collapse:collapse;font-size:14px}
+.atab th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.atab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.atab input{height:38px;font-size:14px}
+.atab input[type=number]{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.atab td:nth-child(4) input{width:72px}
+.atab td:nth-child(2) input{min-width:150px}
+.atab tr.chg td{background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.pn{display:flex;gap:10px;align-items:center}
+.pn .bub{width:36px;height:36px;padding:4px}
+.pn b{display:block;font-weight:600}
+.pn small{color:var(--mute);font-size:12px}
+.imp{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:20px;display:grid;gap:12px;background:var(--card)}
+.imp h3{font-size:17px}
+.imp table,.ord table{width:100%;border-collapse:collapse;font-size:14px}
+.imp th,.ord th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ink)}
+.imp td,.ord td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.imp .n,.ord .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.imp td.big{color:var(--bad);font-weight:600}
+.lector{max-width:560px}
+.ord{margin-top:24px;max-width:760px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);display:grid;gap:12px}
+.ord-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.ord-h b{font-size:20px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ord .t{display:flex;justify-content:space-between;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.qr{display:block;width:min(230px,72%);margin:0 auto;shape-rendering:crispEdges}
+@media(max-width:560px){.bar-in:has(.adm) .bar-note{display:none}.bar-in:has(.adm) .adm{margin-left:auto}}grid-template-columns:1fr;gap:32px}.wel{padding-top:32px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-size:13px;color:var(--mute)}.stack td:first-child::before{content:none}.atab tr.chg td{background:none}.atab tr.chg{background:color-mix(in srgb,var(--yel) 14%,transparent)}}
+@media(max-width:900px){.wz{grid-template-columns:1fr;gap:0;padding-top:20px}.steps{display:none}.mprog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute);margin-bottom:14px;white-space:nowrap}.mprog i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.mprog i::after{content:"";display:block;height:100%;width:var(--p);background:var(--brand)}.sum-g{grid-template-columns:1fr;gap:24px;padding-block:24px}.caja{grid-template-columns:1fr}.osum{position:static}}
+@media(max-width:720px){.day{grid-template-columns:1fr}.bud{grid-template-columns:1fr}.bud .seg{justify-self:start}.k{display:none}.tabs{gap:20px}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.pu{grid-column:1/-1;grid-row:2;padding-left:82px}.rates{grid-template-columns:1fr}.dbtn{height:52px;font-size:14px}.dgrid{gap:4px}#count{font-size:13px}.act .btn{padding:0 14px}.tcard{padding:20px}}
+</style>
+
+<div id="app"></div>
+<div id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovt">
+    <header><div><h3 id="ovt"></h3><p>Tus favoritas primero, luego de menor a mayor costo</p></div><button class="btn sm" id="ovx" type="button">Cerrar</button></header>
+    <div id="ovl"></div>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="ml-cfg">{"v":1,"updated":null,"store":{"name":"","zone":""},"rates":{"COP":4000,"VES":300},"items":{}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<script>
+{
+// Copia fiel de la página tal como se publicó: el panel la usa para publicar precios nuevos
+const SRC0=(()=>{try{const h=document.body.innerHTML;let i=h.indexOf('<!-'+'-ml:start-'+'->');if(i<0)i=h.indexOf('<title');return i<0?null:h.slice(i)}catch(e){return null}})();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ---------- Ilustraciones (SVG 48x48) ---------- */
+const O='class="o"';
+const bag=(f,flap,label)=>`<path ${O} d="M13 9h22l4 33H9z" fill="${f}"/><path ${O} d="M13 9l3 5h16l3-5" fill="${flap}"/>${label}`;
+const bowl=(b,top,dots)=>`<path ${O} d="M6 22h36a18 15 0 0 1-36 0z" fill="${b}"/><ellipse ${O} cx="24" cy="22" rx="18" ry="5" fill="${top}"/>${dots}`;
+const beans=(c,r=1.9)=>[[15,21],[20,23],[25,20.5],[30,22.5],[34,21],[19,19.6],[28,19.2]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.75}" fill="${c}"/>`).join('');
+const bottle=(f,cap)=>`<path ${O} d="M20 10h8v4l5 6v20a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V20l5-6z" fill="${f}"/><rect ${O} x="19" y="5" width="10" height="5" rx="1.5" fill="${cap}"/><rect x="18" y="25" width="12" height="9" rx="2" fill="#fff" opacity=".9"/>`;
+const jar=(f,lid)=>`<rect ${O} x="12" y="14" width="24" height="27" rx="5" fill="${f}"/><rect ${O} x="14" y="7" width="20" height="8" rx="2" fill="${lid}"/><rect x="16" y="22" width="16" height="10" rx="2" fill="#fff" opacity=".85"/>`;
+const store=(a,b,extra='')=>`<rect ${O} x="9" y="18" width="30" height="24" fill="#fff"/><rect ${O} x="6" y="10" width="36" height="9" rx="2" fill="${a}"/><rect x="12" y="11" width="5" height="7" fill="${b}"/><rect x="22" y="11" width="5" height="7" fill="${b}"/><rect x="32" y="11" width="5" height="7" fill="${b}"/><rect ${O} x="12" y="24" width="8" height="7" rx="1" fill="#bfe3ff"/><rect ${O} x="24" y="26" width="10" height="16" fill="${a}"/>${extra}`;
+const crate=`<rect ${O} x="27" y="34" width="17" height="9" rx="1" fill="#c98a5a"/><circle ${O} cx="31" cy="32" r="3" fill="#ff3b30"/><circle ${O} cx="38" cy="32" r="3" fill="#ffd23f"/>`;
+const cal=(t,c)=>`<rect ${O} x="7" y="10" width="34" height="32" rx="5" fill="#fff"/><path ${O} d="M7 15a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v5H7z" fill="${c}"/><rect ${O} x="14" y="6" width="4" height="8" rx="2" fill="#fff"/><rect ${O} x="30" y="6" width="4" height="8" rx="2" fill="#fff"/>${t}`;
+const letter=(L,c)=>cal(`<text x="24" y="37.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#2a1638">${L}</text>`,c);
+const arrow=(f,up)=>`<circle ${O} cx="24" cy="24" r="17" fill="${f}"/><path d="${up?'M24 35V15M16 22l8-8 8 8':'M24 13v20M16 26l8 8 8-8'}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ICON={
+harina:bag('#ffd23f','#ffb627',`<rect ${O} x="16" y="21" width="16" height="13" rx="3" fill="#fff"/><ellipse cx="24" cy="27.5" rx="3" ry="4.5" fill="#f59e0b"/>`),
+trigo:bag('#ffe9c7','#f5c98b',`<path d="M24 37V20" stroke="#b8862f" stroke-width="2"/><ellipse cx="21.5" cy="23" rx="2" ry="3" fill="#d48a1a"/><ellipse cx="26.5" cy="23" rx="2" ry="3" fill="#d48a1a"/><ellipse cx="21.5" cy="29" rx="2" ry="3" fill="#d48a1a"/><ellipse cx="26.5" cy="29" rx="2" ry="3" fill="#d48a1a"/>`),
+arroz:bag('#e9f0ff','#7aa2ff',`<rect ${O} x="16" y="21" width="16" height="13" rx="3" fill="#3d6df2"/><ellipse cx="20" cy="25" rx="1.6" ry="1" fill="#fff"/><ellipse cx="25" cy="27" rx="1.6" ry="1" fill="#fff"/><ellipse cx="28" cy="24" rx="1.6" ry="1" fill="#fff"/><ellipse cx="21" cy="30" rx="1.6" ry="1" fill="#fff"/><ellipse cx="27" cy="31" rx="1.6" ry="1" fill="#fff"/>`),
+pasta:`<path ${O} d="M7 13l15 9v4L7 35z" fill="#ffc83d"/><path ${O} d="M41 13l-15 9v4l15 9z" fill="#ffc83d"/><rect ${O} x="20.5" y="19" width="7" height="10" rx="2.5" fill="#f5a524"/><path d="M11 20v8M37 20v8" stroke="#f5a524" stroke-width="2"/>`,
+avena:bowl('#ff8fab','#f3e1bd',beans('#c9a46a',1.6)),
+pan:`<path ${O} d="M10 22a14 11 0 0 1 28 0v19H10z" fill="#d9822b"/><path d="M14 23a10 8 0 0 1 20 0v15H14z" fill="#ffe2b0"/>`,
+tortillas:`<ellipse ${O} cx="24" cy="33" rx="18" ry="7" fill="#f2cf86"/><ellipse ${O} cx="24" cy="27" rx="18" ry="7" fill="#f7dc9d"/><ellipse ${O} cx="24" cy="21" rx="18" ry="7" fill="#fbe7b5"/><circle cx="17" cy="20" r="1.3" fill="#c98a2b"/><circle cx="29" cy="22" r="1.3" fill="#c98a2b"/><circle cx="25" cy="18" r="1.3" fill="#c98a2b"/>`,
+caraotas:bowl('#3d6df2','#fff4ea',beans('#2a1638')),
+frijoles:bowl('#ff6b1a','#fff4ea',beans('#b3261e')),
+lentejas:bowl('#8a4fff','#fff4ea',beans('#e07b39',1.5)),
+garbanzos:bowl('#e5197e','#fff4ea',beans('#e8c06a',2.3)),
+aceite:bottle('#ffd23f','#e5197e'),oliva:bottle('#c3c93a','#2a1638'),
+azucar:`<rect ${O} x="8" y="24" width="15" height="15" rx="2" fill="#fff"/><rect ${O} x="25" y="24" width="15" height="15" rx="2" fill="#fff"/><rect ${O} x="16.5" y="9" width="15" height="15" rx="2" fill="#fff"/><circle cx="13" cy="29" r="1" fill="#d6cbe0"/><circle cx="31" cy="33" r="1" fill="#d6cbe0"/>`,
+panela:`<path ${O} d="M10 18l14-7 14 7v14l-14 7-14-7z" fill="#a0522d"/><path ${O} d="M10 18l14 7 14-7M24 25v14" fill="none"/><path d="M12 19l12-6 12 6-12 6z" fill="#c8743a"/>`,
+mani:jar('#c47a3a','#e5197e'),salsa:jar('#e63946','#ffd23f'),curcuma:jar('#ff9f1c','#3d6df2'),
+atun:`<rect ${O} x="11" y="12" width="26" height="29" rx="4" fill="#cfd6e6"/><rect ${O} x="11" y="19" width="26" height="15" fill="#3d6df2"/><ellipse ${O} cx="24" cy="12" rx="13" ry="3.5" fill="#e8ecf5"/><path d="M16 26.5q5-4 10 0q-5 4-10 0zM26 26.5l5-3.5v7z" fill="#fff"/>`,
+sardinas:`<rect ${O} x="5" y="14" width="38" height="21" rx="10" fill="#ff6b1a"/><rect x="9" y="18" width="30" height="13" rx="6.5" fill="#ffd23f"/><path d="M14 24.5q8-6 16 0q-8 6-16 0zM30 24.5l5-4v8z" fill="#3d6df2"/>`,
+platano:`<path ${O} d="M8 35q3-24 31-27q2 2 0 4q-18 7-23 25q-4 2-8-2z" fill="#d4dd4a"/><path d="M38 8l3-2" stroke="#2a1638" stroke-width="3" stroke-linecap="round"/><path d="M13 33q4-15 20-21" stroke="#fff6a8" stroke-width="2" fill="none"/>`,
+cambur:`<path ${O} d="M8 35q3-24 31-27q2 2 0 4q-18 7-23 25q-4 2-8-2z" fill="#ffd93b"/><path d="M38 8l3-2" stroke="#7a3e1d" stroke-width="3" stroke-linecap="round"/><path d="M13 33q4-15 20-21" stroke="#fff3a0" stroke-width="2" fill="none"/>`,
+fresa:`<path ${O} d="M24 43q-15-10-14-22q2-6 14-6t14 6q1 12-14 22z" fill="#ff3b5c"/><path ${O} d="M16 15l4-7 4 4 4-4 4 7z" fill="#3ba55c"/><circle cx="18" cy="23" r="1" fill="#ffd23f"/><circle cx="24" cy="21" r="1" fill="#ffd23f"/><circle cx="30" cy="23" r="1" fill="#ffd23f"/><circle cx="21" cy="29" r="1" fill="#ffd23f"/><circle cx="27" cy="29" r="1" fill="#ffd23f"/><circle cx="24" cy="35" r="1" fill="#ffd23f"/>`,
+limon:`<circle ${O} cx="24" cy="25" r="16" fill="#a3e635"/><circle cx="24" cy="25" r="11.5" fill="#f2ffcc"/><path d="M24 14v22M13 25h22M16 17l16 16M32 17L16 33" stroke="#a3e635" stroke-width="2"/>`,
+tomate:`<circle ${O} cx="24" cy="27" r="15" fill="#ff3b30"/><path ${O} d="M16 13l8 4 8-4-3 7h-10z" fill="#3ba55c"/><ellipse cx="18" cy="23" rx="3.5" ry="2.2" fill="#ff8a80"/>`,
+cebolla:`<path ${O} d="M24 7q2 6 8 10q9 6 7 16q-3 9-15 9t-15-9q-2-10 7-16q6-4 8-10z" fill="#b5179e"/><path d="M24 15v26M18 22q-4 9 2 18M30 22q4 9-2 18" stroke="#f7a1d8" stroke-width="1.6" fill="none"/>`,
+cebollin:`<path ${O} d="M16 40V14q0-6 3-8q3 2 3 8v26z" fill="#5cc35c"/><path ${O} d="M26 40V10q0-5 3-7q3 2 3 7v30z" fill="#7bd66b"/><rect ${O} x="12" y="32" width="24" height="11" rx="5" fill="#fff"/>`,
+ajo:`<path ${O} d="M24 6q1 6 6 9q10 5 9 15q-1 11-15 11T9 30q-1-10 9-15q5-3 6-9z" fill="#fff8ea"/><path d="M24 17v23M17 23q-3 9 2 16M31 23q3 9-2 16" stroke="#d9c7a3" stroke-width="1.6" fill="none"/>`,
+pimenton:`<path ${O} d="M13 19q11-5 22 0q6 11 1 20q-5 6-12 0q-7 6-12 0q-5-9 1-20z" fill="#e5241a"/><path ${O} d="M22 18q0-7 5-10l2 2q-3 3-3 8z" fill="#3ba55c"/><path d="M17 24q-2 6 0 11" stroke="#ff8a80" stroke-width="2" fill="none"/>`,
+papa:`<path ${O} d="M9 26q0-13 15-14q16 0 16 13q0 14-16 14Q9 39 9 26z" fill="#d9a066"/><circle cx="18" cy="23" r="1.4" fill="#8b5a2b"/><circle cx="29" cy="28" r="1.4" fill="#8b5a2b"/><circle cx="23" cy="33" r="1.4" fill="#8b5a2b"/><circle cx="30" cy="19" r="1.4" fill="#8b5a2b"/>`,
+zanahoria:`<path ${O} d="M26 13l10 10L10 41q-3 1-2-2z" fill="#ff8c1a"/><path d="M17 31l3 2M22 25l3 2" stroke="#c45f00" stroke-width="1.6"/><path ${O} d="M30 15q1-9 9-10q-1 8-7 12M33 19q7-3 11 1q-6 4-10 1" fill="#3ba55c"/>`,
+yuca:`<path ${O} d="M7 35q2-7 13-15l12-10q7-3 8 4q0 4-4 7L22 39q-8 6-12 3q-4-2-3-7z" fill="#8b4f2a"/><ellipse ${O} cx="36" cy="12" rx="4.5" ry="3.2" transform="rotate(-40 36 12)" fill="#fff6dd"/>`,
+auyama:`<ellipse ${O} cx="24" cy="28" rx="18" ry="13" fill="#ff8c1a"/><path d="M24 15v26M14 17q-4 11 0 22M34 17q4 11 0 22" stroke="#d96a00" stroke-width="1.8" fill="none"/><path ${O} d="M22 15q0-6 4-9l2 2q-3 3-3 7z" fill="#7a5230"/>`,
+jojoto:`<path ${O} d="M15 26q-7 13 9 18q-5-9-3-17zM33 26q7 13-9 18q5-9 3-17z" fill="#7bd66b"/><ellipse ${O} cx="24" cy="21" rx="8" ry="15" fill="#ffd23f"/><path d="M19 12h10M17 18h14M17 24h14M18 30h12" stroke="#f5a524" stroke-width="1.6"/><path d="M24 7v28" stroke="#f5a524" stroke-width="1.6"/>`,
+cilantro:`<path d="M24 44V20M24 30l-8-8M24 26l8-8" stroke="#2f8f46" stroke-width="2"/><circle ${O} cx="24" cy="14" r="7" fill="#4cc26a"/><circle ${O} cx="13" cy="20" r="6" fill="#5cd07a"/><circle ${O} cx="35" cy="17" r="6" fill="#5cd07a"/>`,
+aguacate:`<path ${O} d="M24 5q9 0 12 15q5 10 1 17q-4 7-13 7t-13-7q-4-7 1-17q3-15 12-15z" fill="#3f7d20"/><path d="M24 10q7 0 9 12q4 9 0 14q-3 4-9 4t-9-4q-4-5 0-14q2-12 9-12z" fill="#e6f08c"/><circle ${O} cx="24" cy="30" r="6" fill="#a0522d"/>`,
+lechuga:`<circle ${O} cx="24" cy="26" r="16" fill="#8fdc5c"/><path ${O} d="M13 21q11-9 22 0q-2 11-11 19q-9-8-11-19z" fill="#c7f08a"/><path d="M24 22v16" stroke="#8fdc5c" stroke-width="2"/>`,
+espinaca:`<path ${O} d="M9 39Q7 11 39 9q2 30-30 30z" fill="#2f9e44"/><path d="M11 37L35 13M18 30l-2-7M24 24l-1-8M24 24l8 1M18 30l8 2" stroke="#b8f0c0" stroke-width="1.8" fill="none"/>`,
+brocoli:`<rect ${O} x="20" y="26" width="8" height="16" rx="3" fill="#a7e08a"/><circle ${O} cx="15" cy="22" r="8" fill="#2f9e44"/><circle ${O} cx="33" cy="22" r="8" fill="#2f9e44"/><circle ${O} cx="24" cy="14" r="9" fill="#37b24d"/>`,
+champi:`<path ${O} d="M6 25q2-17 18-17t18 17z" fill="#c98a5a"/><rect ${O} x="18" y="25" width="12" height="16" rx="5" fill="#fff3e0"/><circle cx="16" cy="17" r="2.2" fill="#fff3e0"/><circle cx="30" cy="15" r="2.6" fill="#fff3e0"/><circle cx="25" cy="20" r="1.6" fill="#fff3e0"/>`,
+jengibre:`<path ${O} d="M7 31q0-8 8-8q2-9 10-8q5 0 6 7q9-2 11 5q2 9-8 9H13q-6 0-6-5z" fill="#e9c27a"/><path d="M17 31q4 2 8 0M28 26q2 3 6 2" stroke="#b8862f" stroke-width="1.6" fill="none"/>`,
+pollo:`<rect ${O} x="7" y="30" width="17" height="5" rx="2.5" transform="rotate(-45 15 32)" fill="#fff"/><circle ${O} cx="8" cy="37" r="3" fill="#fff"/><circle ${O} cx="11" cy="41" r="3" fill="#fff"/><ellipse ${O} cx="29" cy="19" rx="13" ry="10" transform="rotate(-40 29 19)" fill="#e9853a"/><ellipse cx="32" cy="15" rx="4" ry="2.5" transform="rotate(-40 32 15)" fill="#ffc07a"/>`,
+pechuga:`<path ${O} d="M8 26q0-15 16-17q16 2 16 17q0 12-16 14Q8 38 8 26z" fill="#ffb3a7"/><path d="M15 22q9-7 18 0" stroke="#fff" stroke-width="2.4" fill="none"/>`,
+carne:`<path ${O} d="M7 23q2-13 19-13q15 0 16 13q1 15-18 16Q5 39 7 23z" fill="#d62839"/><path d="M13 21q11-7 23 2" stroke="#ffd6dc" stroke-width="3" fill="none"/><path d="M15 30q8 4 18-1" stroke="#ff8e9b" stroke-width="2" fill="none"/>`,
+molida:`<ellipse ${O} cx="24" cy="31" rx="19" ry="10" fill="#fff"/><path ${O} d="M10 29q2-11 14-13q12 2 14 13z" fill="#b5332e"/><circle cx="17" cy="25" r="2" fill="#7a1f1c"/><circle cx="24" cy="21" r="2" fill="#7a1f1c"/><circle cx="31" cy="25" r="2" fill="#7a1f1c"/><circle cx="22" cy="27" r="1.6" fill="#e86a5f"/>`,
+res:`<path ${O} d="M6 24q0-13 18-15q18 0 18 15q0 14-18 14Q6 38 6 24z" fill="#e63946"/><path d="M22 12v24M22 24h15" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
+chorizo:`<ellipse ${O} cx="15" cy="19" rx="10" ry="6.5" transform="rotate(-30 15 19)" fill="#c0392b"/><ellipse ${O} cx="33" cy="29" rx="10" ry="6.5" transform="rotate(-30 33 29)" fill="#c0392b"/><path d="M22 22q2 3 4 2" stroke="#2a1638" stroke-width="2" fill="none"/><circle cx="12" cy="20" r="1.2" fill="#ffd6cf"/><circle cx="17" cy="17" r="1.2" fill="#ffd6cf"/><circle cx="31" cy="30" r="1.2" fill="#ffd6cf"/><circle cx="36" cy="27" r="1.2" fill="#ffd6cf"/>`,
+pescado:`<path ${O} d="M5 24q12-15 29-4l9-7v22l-9-7Q17 39 5 24z" fill="#3d9df2"/><circle cx="13" cy="22" r="2" fill="#2a1638"/><path d="M19 17q4 7 0 14" stroke="#fff" stroke-width="2" fill="none"/>`,
+huevo:`<path ${O} d="M24 6q13 0 14 21q0 16-14 16T10 27Q11 6 24 6z" fill="#fff8ec"/><ellipse cx="19" cy="18" rx="3" ry="4.5" fill="#fff"/>`,
+queso:`<path ${O} d="M6 23L36 10l6 13z" fill="#fff"/><path ${O} d="M6 23h36v14H6z" fill="#f7f1e3"/><circle cx="15" cy="30" r="2" fill="#e9dfc5"/><circle cx="30" cy="31" r="2.6" fill="#e9dfc5"/>`,
+quesomano:`<ellipse ${O} cx="24" cy="27" rx="18" ry="12" fill="#fffdf6"/><path d="M12 27q12-8 24 0q-12 6-20 2" stroke="#e8dcc0" stroke-width="2.2" fill="none"/>`,
+mozza:`<circle ${O} cx="24" cy="26" r="15" fill="#fff"/><ellipse cx="19" cy="20" rx="4.5" ry="3" fill="#eef3ff"/><path ${O} d="M26 11q4-6 10-4q-3 6-10 4z" fill="#3ba55c"/>`,
+leche:`<path ${O} d="M14 17l4-8h12l4 8v25H14z" fill="#fff"/><rect ${O} x="14" y="24" width="20" height="10" fill="#3d6df2"/><path ${O} d="M18 9l1-4h10l1 4" fill="#ffd23f"/><path ${O} d="M14 17h20" fill="none"/>`,
+mantequilla:`<path ${O} d="M5 34h38l-4 7H9z" fill="#9db3ff"/><path ${O} d="M11 22l21-5 9 6v11H11z" fill="#ffe066"/><path ${O} d="M11 22l21-5 9 6-21 5z" fill="#fff09a"/>`,
+yogur:`<path ${O} d="M12 16h24l-3 26H15z" fill="#fff"/><rect ${O} x="10" y="11" width="28" height="6" rx="2" fill="#e5197e"/><circle cx="24" cy="29" r="5" fill="#ff8fab"/>`,
+/* platos */
+arepa:`<ellipse ${O} cx="24" cy="25" rx="19" ry="15" fill="#f6d68e"/><path d="M8 22q16-6 32 0" stroke="#fff6dc" stroke-width="3" fill="none"/><circle cx="16" cy="29" r="2" fill="#d49b3c"/><circle cx="30" cy="31" r="2" fill="#d49b3c"/><circle cx="25" cy="17" r="1.6" fill="#d49b3c"/>`,
+empanada:`<path ${O} d="M4 33a20 20 0 0 1 40 0z" fill="#f4a62a"/><path d="M8 32h32" stroke="#c46f12" stroke-width="2"/><path d="M11 31v-3M17 31v-3M23 31v-3M29 31v-3M35 31v-3" stroke="#c46f12" stroke-width="1.6"/><circle cx="18" cy="22" r="1.5" fill="#ffd27a"/><circle cx="28" cy="20" r="1.5" fill="#ffd27a"/>`,
+cachapa:`<path ${O} d="M5 31a19 15 0 0 1 38 0z" fill="#ffcf3d"/><path ${O} d="M9 31q15 9 30 0" fill="#fff"/><circle cx="17" cy="23" r="1.8" fill="#e08e0b"/><circle cx="28" cy="21" r="1.8" fill="#e08e0b"/><circle cx="23" cy="26" r="1.8" fill="#e08e0b"/>`,
+sopa:bowl('#3d6df2','#ffc145','<circle cx="17" cy="21" r="2.2" fill="#ff6b1a"/><circle cx="25" cy="22" r="2.2" fill="#fff"/><circle cx="31" cy="20.5" r="2" fill="#4cc26a"/>')+`<path d="M18 14q2-3 0-6M26 14q2-3 0-6" stroke="#2a1638" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+tazon:bowl('#e5197e','#ffe0b5','<circle cx="17" cy="21" r="2.4" fill="#ff3b5c"/><circle cx="24" cy="20" r="2.4" fill="#ffd23f"/><circle cx="31" cy="22" r="2.4" fill="#7a3e1d"/>'),
+plato:`<ellipse ${O} cx="24" cy="28" rx="20" ry="13" fill="#fff"/><ellipse cx="24" cy="27" rx="13.5" ry="8.5" fill="#ffe0b5"/><circle cx="18.5" cy="26" r="3.2" fill="#d62839"/><circle cx="27" cy="24.5" r="3.2" fill="#2a1638"/><ellipse cx="25" cy="30.5" rx="5.5" ry="2.4" fill="#ffd23f"/>`,
+pastas:`<ellipse ${O} cx="24" cy="28" rx="20" ry="13" fill="#fff"/><path d="M11 29q3-6 6 0t6 0 6 0 6 0M13 25q3-5 6 0t6 0 6 0" stroke="#f5b62a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="25" r="4.2" fill="#e63946"/>`,
+taco:`<path ${O} d="M4 35a20 20 0 0 1 40 0z" fill="#ffcf3d"/><path d="M9 30q4-8 8-6t6-4 8 2 8 6" stroke="#4cc26a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="17" cy="29" r="2.6" fill="#e63946"/><circle cx="29" cy="28" r="2.6" fill="#7a1f1c"/>`,
+pizza:`<path ${O} d="M24 44L6 11q18-8 36 0z" fill="#ffcf3d"/><path ${O} d="M6 11q18-8 36 0l-2.2 4.2q-15.8-7-31.6 0z" fill="#d9822b"/><circle cx="20" cy="21" r="3" fill="#e63946"/><circle cx="29" cy="22" r="3" fill="#e63946"/><circle cx="24" cy="32" r="2.6" fill="#e63946"/>`,
+vaso:`<path ${O} d="M12 11h24l-3 31H15z" fill="#ff8fab"/><path ${O} d="M12 11h24l-.6 6H12.6z" fill="#fff"/><path ${O} d="M29 4l-4 15" fill="none"/>`,
+sarten:`<rect ${O} x="32" y="21" width="14" height="5" rx="2.5" fill="#2a1638" transform="rotate(-15 32 23)"/><circle ${O} cx="20" cy="26" r="15" fill="#4b4f5c"/><path d="M9 27q4-10 12-8t9 8q-2 8-10 8T9 27z" fill="#fff8ec"/><circle cx="20" cy="26" r="4.5" fill="#ffb627"/>`,
+molde:`<rect ${O} x="5" y="16" width="38" height="22" rx="5" fill="#ff6b1a"/><rect x="9" y="20" width="30" height="14" rx="3" fill="#ffd27a"/><path d="M12 27q4-4 8 0t8 0 8 0" stroke="#e63946" stroke-width="3" fill="none"/>`,
+/* cuestionario */
+truck:`<rect ${O} x="3" y="14" width="27" height="20" rx="2" fill="#ff6b1a"/><path ${O} d="M30 20h8l7 8v6H30z" fill="#ffd23f"/><rect x="33" y="22" width="5" height="5" fill="#bfe3ff"/><circle ${O} cx="11" cy="36" r="4" fill="#2a1638"/><circle ${O} cx="37" cy="36" r="4" fill="#2a1638"/><rect x="7" y="19" width="6" height="5" fill="#ffd23f"/><rect x="15" y="19" width="6" height="5" fill="#ff3b5c"/>`,
+cart:`<path ${O} d="M4 9h6l6 22h21l5-15H13" fill="none"/><path ${O} d="M13 16h29l-5 15H16z" fill="#3d6df2"/><circle ${O} cx="19" cy="38" r="3.5" fill="#ffd23f"/><circle ${O} cx="34" cy="38" r="3.5" fill="#ffd23f"/><circle cx="22" cy="13" r="4" fill="#ff3b30" class="o"/><circle cx="30" cy="12" r="4" fill="#ffd23f" class="o"/>`,
+pin:`<path ${O} d="M24 44s14-14 14-24a14 14 0 0 0-28 0c0 10 14 24 14 24z" fill="#e5197e"/><circle ${O} cx="24" cy="20" r="5.5" fill="#fff"/>`,
+adulto:`<circle ${O} cx="24" cy="14" r="7.5" fill="#ffc8a2"/><path ${O} d="M17 11q2-6 7-6t7 6q-4-2-7-1t-7 1z" fill="#4a2511"/><path ${O} d="M9 43q0-17 15-17t15 17z" fill="#3d6df2"/>`,
+nino:`<circle ${O} cx="24" cy="20" r="6.5" fill="#ffc8a2"/><circle ${O} cx="15.5" cy="17" r="3.2" fill="#7a3e1d"/><circle ${O} cx="32.5" cy="17" r="3.2" fill="#7a3e1d"/><path ${O} d="M13 43q0-13 11-13t11 13z" fill="#ff6b1a"/>`,
+desayuno:`<circle ${O} cx="35" cy="13" r="7" fill="#ffd23f"/><path ${O} d="M7 22h25v8a10 10 0 0 1-10 10h-5A10 10 0 0 1 7 30z" fill="#fff"/><path ${O} d="M32 25h3a4 4 0 0 1 0 8h-4" fill="none"/><path d="M15 17q2-3 0-6M22 17q2-3 0-6" stroke="#2a1638" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 26h19" stroke="#c47a3a" stroke-width="3"/>`,
+almuerzo:`<circle ${O} cx="24" cy="25" r="14" fill="#fff"/><circle cx="24" cy="25" r="9" fill="#ffd8a8"/><circle cx="21" cy="23" r="2.6" fill="#e63946"/><circle cx="27" cy="27" r="2.6" fill="#ff6b1a"/><path d="M5 11v28M43 11v28M2.5 11v7M7.5 11v7" stroke="#2a1638" stroke-width="2.6" stroke-linecap="round"/>`,
+cena:`<path ${O} d="M35 4a9 9 0 1 0 9 12 7 7 0 0 1-9-12z" fill="#ffd23f"/><path ${O} d="M5 27h33a16.5 14 0 0 1-33 0z" fill="#e5197e"/><ellipse ${O} cx="21.5" cy="27" rx="16.5" ry="4" fill="#ffb4a2"/>`,
+merienda:`<path ${O} d="M24 15q-9-6-15 2q-6 11 2 21q6 7 13 4q7 3 13-4q8-10 2-21q-6-8-15-2z" fill="#ff3b30"/><path ${O} d="M24 15q0-6 3-9" fill="none"/><path ${O} d="M26 11q6-6 12-2q-6 5-12 2z" fill="#3ba55c"/><ellipse cx="16" cy="23" rx="2.5" ry="4" fill="#ff8a80"/>`,
+alldays:cal(`<path d="M16 31l5 5 11-11" stroke="#e5197e" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,'#ffd23f'),
+estufa:`<rect ${O} x="6" y="22" width="36" height="20" rx="3" fill="#f1f3f8"/><rect x="10" y="28" width="28" height="10" rx="2" fill="#2a1638" opacity=".85"/><path ${O} d="M9 12h18v8a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="#ff6b1a"/><path ${O} d="M27 15h5" fill="none"/><path d="M33 19q2-3 0-6M38 19q2-3 0-6" stroke="#ff3b30" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+horno:`<rect ${O} x="6" y="8" width="36" height="34" rx="4" fill="#ff6b1a"/><rect ${O} x="11" y="17" width="26" height="19" rx="3" fill="#ffd23f"/><circle cx="14" cy="12.5" r="1.8" fill="#2a1638"/><circle cx="20" cy="12.5" r="1.8" fill="#2a1638"/><path d="M15 31q9-6 18 0" stroke="#e5197e" stroke-width="3" fill="none"/>`,
+licuadora:`<path ${O} d="M14 5h20l-3 23H17z" fill="#bfe3ff"/><path d="M16.3 17h15.4l-1.3 10H17.6z" fill="#ff3b5c"/><rect ${O} x="12" y="28" width="24" height="14" rx="3" fill="#3d6df2"/><circle ${O} cx="24" cy="35" r="3" fill="#fff"/>`,
+freidora:`<rect ${O} x="9" y="7" width="30" height="35" rx="9" fill="#2a1638"/><rect ${O} x="13" y="22" width="22" height="15" rx="4" fill="#e5197e"/><circle cx="24" cy="14.5" r="3.2" fill="#ffd23f"/><rect x="20" y="27" width="8" height="3" rx="1.5" fill="#fff"/>`,
+microondas:`<rect ${O} x="4" y="11" width="40" height="27" rx="4" fill="#fff"/><rect ${O} x="8" y="15" width="25" height="19" rx="2" fill="#3d6df2"/><circle cx="38.5" cy="20" r="2" fill="#2a1638"/><circle cx="38.5" cy="27" r="2" fill="#2a1638"/><path d="M12 19l6 0" stroke="#bfe3ff" stroke-width="2"/>`,
+olla:`<path ${O} d="M8 21h32v16a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#c0c7d6"/><path ${O} d="M5 21q19-13 38 0z" fill="#e5197e"/><rect ${O} x="21" y="6" width="6" height="8" rx="2" fill="#2a1638"/><path ${O} d="M40 26h6M2 26h6" fill="none"/>`,
+andes:`<path ${O} d="M2 41L17 14l9 13 7-9 13 23z" fill="#3d6df2"/><path d="M17 14l-5 9h4l2-3 3 3 2-3z" fill="#fff"/><circle ${O} cx="38" cy="10" r="5" fill="#ffd23f"/>`,
+cafe:`<path ${O} d="M7 19h27v10a12 12 0 0 1-12 12h-3A12 12 0 0 1 7 29z" fill="#ffd23f"/><path ${O} d="M34 22h3a5 5 0 0 1 0 10h-4" fill="none"/><ellipse ${O} cx="20.5" cy="19" rx="13.5" ry="3.2" fill="#6b3e1f"/><path d="M16 13q2-3 0-6M24 13q2-3 0-6" stroke="#2a1638" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+hoja:`<path ${O} d="M9 39Q7 10 40 8q2 31-31 31z" fill="#7bd66b"/><path d="M11 37Q22 24 34 14" stroke="#2a1638" stroke-width="2" fill="none"/>`,
+corazon:`<path ${O} d="M24 41S7 31 7 19a8.5 8.5 0 0 1 17-3 8.5 8.5 0 0 1 17 3c0 12-17 22-17 22z" fill="#ff6b1a"/><path ${O} d="M24 16q2-9 11-10q-1 9-11 10z" fill="#7bd66b"/>`,
+pesa:`<rect ${O} x="3" y="15" width="8" height="18" rx="2" fill="#e5197e"/><rect ${O} x="37" y="15" width="8" height="18" rx="2" fill="#e5197e"/><rect ${O} x="11" y="21" width="26" height="6" rx="2" fill="#c0c7d6"/>`,
+rayo:`<path ${O} d="M28 3L9 27h12l-3 18 21-26H27z" fill="#ffd23f"/>`,
+reloj:`<circle ${O} cx="24" cy="25" r="17" fill="#fff"/><path d="M24 14v11l7 5" stroke="#e5197e" stroke-width="3.2" fill="none" stroke-linecap="round"/><rect ${O} x="20" y="3" width="8" height="5" rx="2" fill="#3d6df2"/>`,
+gorro:`<path ${O} d="M14 30q-8-2-8-9a8 8 0 0 1 11-7 9 9 0 0 1 14 0 8 8 0 0 1 11 7q0 7-8 9z" fill="#fff"/><rect ${O} x="14" y="30" width="20" height="11" rx="2" fill="#ff6b1a"/>`,
+dado:`<rect ${O} x="8" y="8" width="32" height="32" rx="7" fill="#3d6df2"/><circle cx="16" cy="16" r="3" fill="#fff"/><circle cx="32" cy="16" r="3" fill="#fff"/><circle cx="24" cy="24" r="3" fill="#fff"/><circle cx="16" cy="32" r="3" fill="#fff"/><circle cx="32" cy="32" r="3" fill="#fff"/>`,
+sonrisa:`<circle ${O} cx="24" cy="24" r="17" fill="#ffd23f"/><circle cx="18" cy="20" r="2.2" fill="#2a1638"/><circle cx="30" cy="20" r="2.2" fill="#2a1638"/><path d="M16 28q8 7 16 0" stroke="#2a1638" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+bajar:arrow('#ff3b5c',false),subir:arrow('#3d6df2',true),
+mantener:`<circle ${O} cx="24" cy="24" r="17" fill="#ff6b1a"/><path d="M15 20h18M15 28h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+espiga:`<path d="M24 45V10" stroke="#b8862f" stroke-width="2.6"/>${[13,20,27].map(y=>`<ellipse ${O} cx="19" cy="${y}" rx="3.3" ry="5" transform="rotate(-30 19 ${y})" fill="#f5b041"/><ellipse ${O} cx="29" cy="${y}" rx="3.3" ry="5" transform="rotate(30 29 ${y})" fill="#f5b041"/>`).join('')}<ellipse ${O} cx="24" cy="8" rx="3" ry="5" fill="#f5b041"/>`,
+mani2:`<path ${O} d="M17 10q9-3 12 6q1 4-1 7q-2 4 1 7q4 7-3 12q-8 4-13-3q-3-5 0-10q2-3 0-6q-3-9 4-13z" fill="#d9a066" transform="rotate(25 24 24)"/><path d="M17 18l3 1M15 30l3 1M22 24l3 1" stroke="#a8743f" stroke-width="1.6" transform="rotate(25 24 24)"/>`,
+listo:`<circle ${O} cx="24" cy="24" r="17" fill="#3d6df2"/><path d="M15 25l6 6 12-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+monedas:`<ellipse ${O} cx="17" cy="37" rx="12" ry="4.5" fill="#ffd23f"/><path ${O} d="M5 31v6a12 4.5 0 0 0 24 0v-6" fill="#ffd23f"/><ellipse ${O} cx="17" cy="31" rx="12" ry="4.5" fill="#ffe680"/><path ${O} d="M19 22v15a12 4.5 0 0 0 24 0V22" fill="#ff6b1a"/><ellipse ${O} cx="31" cy="22" rx="12" ry="4.5" fill="#ffa25c"/><path ${O} d="M19 14v8a12 4.5 0 0 0 24 0v-8" fill="#e5197e"/><ellipse ${O} cx="31" cy="14" rx="12" ry="4.5" fill="#ff7ab5"/>`,
+movil:`<rect ${O} x="13" y="4" width="22" height="40" rx="4" fill="#3d6df2"/><rect x="16" y="9" width="16" height="26" rx="1.5" fill="#bfe3ff"/><circle cx="24" cy="39.5" r="2" fill="#fff"/><path d="M19.5 22l3 3 6-6" stroke="#e5197e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+tarjeta:`<rect ${O} x="4" y="11" width="40" height="27" rx="4" fill="#e5197e"/><rect x="5" y="17" width="38" height="5" fill="#2a1638"/><rect x="9" y="27" width="9" height="6" rx="1" fill="#ffd23f"/><path d="M24 30h14" stroke="#ffd0e6" stroke-width="2.4" stroke-linecap="round"/>`,
+banco:`<path ${O} d="M4 18L24 7l20 11z" fill="#ff6b1a"/><rect ${O} x="8" y="18" width="32" height="4" fill="#ffd23f"/><path d="M12 23v12M20 23v12M28 23v12M36 23v12" stroke="#2a1638" stroke-width="3"/><rect ${O} x="6" y="36" width="36" height="5" fill="#ffd23f"/>`,
+billete:`<rect ${O} x="3" y="13" width="42" height="23" rx="3" fill="#ffe680"/><rect x="7" y="17" width="34" height="15" rx="2" fill="none" stroke="#e0a800" stroke-width="1.5"/><circle ${O} cx="24" cy="24.5" r="7" fill="#fff"/><text x="24" y="29" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#2a1638">$</text>`,
+st_metro:store('#e5197e','#fff',crate),st_ermita:store('#ff6b1a','#fff',crate),st_peq:store('#3d6df2','#ffd23f',crate),
+st_bodega:store('#ffd23f','#e5197e'),st_d1:store('#e63946','#fff'),st_exito:store('#ffd23f','#3d6df2')
+};
+['L','M','X','J','V','S','D'].forEach((l,i)=>{ICON['dia'+i]=letter(['L','M','M','J','V','S','D'][i],['#e5197e','#ff6b1a','#ffd23f','#3d6df2','#8a4fff','#ff3b5c','#14b8c4'][i])});
+const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true">${ICON[n]||ICON.plato}</svg>`;
+const bub=(n,bg)=>`<span class="bub" style="--bb:${bg||'#fff1c2'}">${ic(n)}</span>`;
+/* ---------- Datos ---------- */
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MEALS=['Desayuno','Almuerzo','Cena','Merienda'];
+const MEALIC=['desayuno','almuerzo','cena','merienda'];
+const MC=['var(--yel)','var(--orange)','var(--pink)','var(--blue)'];
+const SHARE=[.25,.4,.25,.1];
+const CAT={v:'Frutas y verduras',c:'Carnes, pollo y pescado',l:'Lácteos y huevos',d:'Despensa'};
+const CATBG={v:'#fff1c2',c:'#ffe1ee',l:'#e3ebff',d:'#ffe8d6'};
+const COUNT={unid:'unid.',lata:'latas',manojo:'manojos',cabeza:'cabezas',paq:'paquetes'};
+const STORES={
+metro:['Mercado Metropolitano','San Cristóbal',.9,'st_metro'],ermita:['Mercado La Ermita','San Cristóbal',.92,'st_ermita'],
+peq:['Mercado Los Pequeños Comerciantes','San Cristóbal',.88,'st_peq'],may:['Mercado Mayorista','Táriba · compras al mayor',.82,'truck'],
+cadena:['Supermercado de cadena','San Cristóbal',1.08,'cart'],bodega:['Bodega del barrio','Cerca de casa',1.12,'st_bodega'],
+d1:['D1 o Ara','Cúcuta, Colombia',.85,'st_d1'],exito:['Éxito u Olímpica','Cúcuta, Colombia',.98,'st_exito'],otro:['Otro sitio','Escribe el nombre',1,'pin']};
+const ING={
+harina:['Harina de maíz precocida','kg',1.1,'d',''],trigo:['Harina de trigo','kg',1.2,'d','g'],arroz:['Arroz','kg',1.2,'d',''],
+pasta:['Pasta','kg',1.6,'d','g'],avena:['Avena en hojuelas','kg',2.6,'d','g'],pan:['Pan de sándwich','paq',2.5,'d','g'],
+tortillas:['Tortillas de trigo (10 unid.)','paq',2.2,'d','g'],caraotas:['Caraotas negras','kg',2.2,'d',''],frijoles:['Frijoles rojos','kg',2.4,'d',''],
+lentejas:['Lentejas','kg',2,'d',''],garbanzos:['Garbanzos','kg',2.8,'d',''],aceite:['Aceite','L',3,'d',''],oliva:['Aceite de oliva','L',9,'d',''],
+azucar:['Azúcar','kg',1.3,'d',''],panela:['Panela','kg',1.8,'d',''],mani:['Mantequilla de maní','kg',6,'d','m'],salsa:['Salsa de tomate','kg',2.5,'d',''],
+curcuma:['Cúrcuma molida','kg',12,'d',''],atun:['Atún en lata','lata',1.6,'d','p'],sardinas:['Sardinas en lata','lata',1.1,'d','p'],
+platano:['Plátano','unid',.4,'v',''],cambur:['Cambur','kg',1,'v',''],fresa:['Fresas','kg',3,'v',''],limon:['Limón','kg',1.5,'v',''],
+tomate:['Tomate','kg',1.8,'v',''],cebolla:['Cebolla','kg',1.5,'v',''],cebollin:['Cebollín','manojo',.4,'v',''],ajo:['Ajo','cabeza',.3,'v',''],
+pimenton:['Pimentón','kg',2.5,'v',''],papa:['Papa','kg',1.6,'v',''],zanahoria:['Zanahoria','kg',1.4,'v',''],yuca:['Yuca','kg',1,'v',''],
+auyama:['Auyama','kg',1,'v',''],jojoto:['Jojoto','unid',.5,'v',''],cilantro:['Cilantro','manojo',.4,'v',''],aguacate:['Aguacate','unid',1,'v',''],
+lechuga:['Lechuga','unid',1,'v',''],espinaca:['Espinaca','manojo',1,'v',''],brocoli:['Brócoli','kg',3,'v',''],champi:['Champiñones','kg',5,'v',''],
+jengibre:['Jengibre','kg',4,'v',''],pollo:['Pollo entero en piezas','kg',4,'c','c'],pechuga:['Pechuga de pollo','kg',5.5,'c','c'],
+carne:['Carne para mechar','kg',7,'c','c'],molida:['Carne molida','kg',6,'c','c'],res:['Bistec de res','kg',8,'c','c'],chorizo:['Chorizo','kg',6,'c','c'],
+pescado:['Filete de pescado','kg',6,'c','p'],huevo:['Huevos','unid',.2,'l','h'],queso:['Queso blanco andino','kg',6,'l','l'],
+quesomano:['Queso de mano','kg',7,'l','l'],mozza:['Queso mozzarella','kg',8,'l','l'],leche:['Leche','L',1.8,'l','l'],
+mantequilla:['Mantequilla','kg',7,'l','l'],yogur:['Yogur natural','L',3.5,'l','l']};
+// [id, nombre, comidas, minutos, utensilios, cocinas, dietas, kcal, prot, carb, grasa, ingredientes por porción, ilustración [plato, ing, ing]]
+const RECIPES=[
+['r1','Arepa andina de trigo con queso',[0,3],25,['estufa'],['an','ve'],[],450,15,55,19,{trigo:.08,mantequilla:.01,leche:.04,azucar:.01,queso:.05},['arepa','trigo','queso']],
+['r2','Pastelitos andinos de queso',[0,3],45,['estufa'],['an','ve'],[],520,16,52,28,{trigo:.1,queso:.05,aceite:.04,azucar:.005},['empanada','queso','trigo']],
+['r3','Pisca andina',[0,2],30,['estufa'],['an','ve'],['anti'],320,16,30,14,{papa:.15,huevo:1,leche:.15,cebollin:.25,cilantro:.2,queso:.03},['sopa','huevo','cilantro']],
+['r4','Arepa con perico',[0,2],20,['estufa'],['ve'],[],450,16,50,20,{harina:.1,huevo:2,tomate:.05,cebolla:.03,aceite:.01},['arepa','huevo','tomate']],
+['r5','Arepa con queso y aguacate',[0,2,3],15,['estufa'],['ve','co'],[],480,15,52,24,{harina:.1,queso:.05,aguacate:.5},['arepa','aguacate','queso']],
+['r6','Cachapa con queso de mano',[0,2],25,['estufa','licuadora'],['ve'],[],560,20,62,26,{jojoto:2,quesomano:.08,azucar:.01,mantequilla:.01},['cachapa','jojoto','quesomano']],
+['r7','Calentado con huevo',[0],15,['estufa'],['co'],['prot'],560,24,62,22,{arroz:.08,frijoles:.06,huevo:1,chorizo:.04,aceite:.01},['plato','frijoles','huevo']],
+['r8','Changua',[0],15,['estufa'],['co','an'],[],310,16,26,15,{leche:.25,huevo:1,cebollin:.2,cilantro:.1,pan:.1},['sopa','leche','huevo']],
+['r9','Avena con cambur y canela',[0,3],10,['estufa'],[],['anti'],340,11,58,7,{avena:.06,leche:.25,cambur:.15,panela:.015},['tazon','avena','cambur']],
+['r10','Omelette de espinaca y queso',[0,2],10,['estufa'],[],['keto','prot'],330,22,4,25,{huevo:3,espinaca:.3,queso:.04,mantequilla:.01},['sarten','espinaca','queso']],
+['r11','Huevos revueltos con aguacate',[0,2],10,['estufa'],[],['keto'],380,16,9,31,{huevo:2,aguacate:.5,tomate:.05,aceite:.01},['sarten','aguacate','huevo']],
+['r12','Yogur con fresas y avena',[0,3],5,[],[],['anti'],290,12,44,7,{yogur:.2,fresa:.1,avena:.03},['tazon','fresa','yogur']],
+['r13','Chilaquiles con huevo',[0],25,['estufa'],['mx'],[],520,20,50,26,{tortillas:.3,salsa:.08,huevo:1,queso:.03,cebolla:.03,aceite:.02},['plato','tortillas','huevo']],
+['r14','Pan con maní y cambur',[0,3],5,[],[],[],400,13,48,18,{pan:.2,mani:.03,cambur:.12},['plato','pan','cambur']],
+['r15','Pabellón criollo',[1],90,['estufa'],['ve'],['prot'],780,38,92,26,{arroz:.08,caraotas:.07,carne:.12,platano:.5,cebolla:.03,pimenton:.02,aceite:.02},['plato','carne','caraotas']],
+['r16','Pollo guisado con arroz',[1,2],45,['estufa'],['ve','co'],['prot'],620,40,64,20,{pollo:.2,arroz:.08,tomate:.06,cebolla:.04,pimenton:.03},['plato','pollo','arroz']],
+['r17','Sopa de pollo con verduras',[1],60,['estufa'],['ve','co','an'],['anti'],480,32,52,12,{pollo:.15,yuca:.1,papa:.08,auyama:.08,jojoto:.5,cilantro:.25,zanahoria:.05},['sopa','pollo','jojoto']],
+['r18','Bandeja montañera sencilla',[1],60,['estufa'],['co'],['prot'],950,45,90,42,{frijoles:.08,arroz:.08,molida:.1,chorizo:.05,huevo:1,platano:.5,aguacate:.25},['plato','frijoles','chorizo']],
+['r19','Arroz con pollo',[1],50,['estufa'],['ve','co'],[],650,36,80,18,{arroz:.1,pollo:.15,zanahoria:.05,pimenton:.03,aceite:.01},['plato','arroz','pollo']],
+['r20','Lentejas con arroz y tajadas',[1],45,['estufa'],['ve'],['anti'],610,22,104,12,{lentejas:.08,arroz:.07,platano:.5,cebolla:.03,ajo:.1,aceite:.02},['tazon','lentejas','platano']],
+['r21','Caraotas con arroz y huevo frito',[1,2],40,['estufa'],['ve'],[],600,26,88,16,{caraotas:.08,arroz:.08,huevo:1,cebolla:.02,aceite:.01},['plato','caraotas','huevo']],
+['r22','Pescado frito con tostones',[1],35,['estufa'],['ve'],['prot'],640,36,58,28,{pescado:.2,platano:1,aceite:.04,lechuga:.2,limon:.03},['plato','pescado','platano']],
+['r23','Pasta boloñesa',[1,2],35,['estufa'],['it'],[],690,32,84,22,{pasta:.12,molida:.1,salsa:.08,cebolla:.03,aceite:.01},['pastas','molida','salsa']],
+['r24','Pasta pomodoro',[1,2],20,['estufa'],['it'],[],520,15,90,11,{pasta:.12,tomate:.15,ajo:.1,oliva:.01,queso:.02},['pastas','tomate','ajo']],
+['r25','Lasaña de carne',[1],80,['estufa','horno'],['it'],['prot'],760,38,64,38,{pasta:.1,molida:.12,salsa:.1,mozza:.07,leche:.08,mantequilla:.01,trigo:.01},['molde','molida','mozza']],
+['r26','Pollo al horno con papas',[1,2],60,['horno'],[],['prot'],640,42,40,32,{pollo:.25,papa:.2,ajo:.1,limon:.03,aceite:.02},['molde','pollo','papa']],
+['r27','Tacos de carne molida',[1,2],25,['estufa'],['mx'],[],620,30,50,32,{tortillas:.3,molida:.12,tomate:.06,cebolla:.03,lechuga:.15,aguacate:.25},['taco','molida','aguacate']],
+['r28','Chili con carne y frijoles',[1,2],50,['estufa'],['mx'],['prot'],590,38,52,24,{molida:.12,frijoles:.07,salsa:.08,cebolla:.04,pimenton:.03},['tazon','frijoles','molida']],
+['r29','Pollo a la plancha con ensalada',[1,2],20,['estufa'],[],['keto','prot','anti'],420,45,8,22,{pechuga:.2,lechuga:.25,tomate:.08,aguacate:.25,oliva:.01,limon:.02},['plato','pechuga','lechuga']],
+['r30','Bowl de garbanzos y vegetales',[1,2],25,['estufa'],[],['anti'],540,20,70,18,{garbanzos:.08,espinaca:.3,zanahoria:.07,oliva:.015,limon:.02,curcuma:.002},['tazon','garbanzos','espinaca']],
+['r31','Sardinas guisadas con arroz',[1,2],20,['estufa'],['ve'],['anti','prot'],560,30,62,20,{sardinas:1,arroz:.08,tomate:.08,cebolla:.03},['plato','sardinas','arroz']],
+['r32','Bistec a la criolla con ensalada',[1,2],25,['estufa'],['ve','co'],['keto','prot'],520,42,10,34,{res:.18,tomate:.1,cebolla:.06,lechuga:.2,aceite:.01},['plato','res','tomate']],
+['r33','Muslos de pollo en freidora con brócoli',[1,2],30,['freidora'],[],['keto','prot'],480,40,10,30,{pollo:.25,brocoli:.15,ajo:.1,limon:.02},['plato','pollo','brocoli']],
+['r34','Arepa reina pepiada',[0,2],25,['estufa'],['ve'],['prot'],510,26,50,22,{harina:.1,pollo:.08,aguacate:.5,cebolla:.02},['arepa','pollo','aguacate']],
+['r35','Arepa dominó',[2],20,['estufa'],['ve'],[],520,22,66,18,{harina:.1,caraotas:.05,queso:.05},['arepa','caraotas','queso']],
+['r36','Crema de auyama con jengibre',[2],30,['estufa','licuadora'],[],['anti'],260,7,34,10,{auyama:.25,cebolla:.03,jengibre:.01,leche:.1,curcuma:.002},['sopa','auyama','jengibre']],
+['r37','Quesadillas de pollo',[2,3],15,['estufa'],['mx'],['prot'],540,32,42,26,{tortillas:.2,pollo:.1,mozza:.05,pimenton:.03},['taco','pollo','mozza']],
+['r38','Tortilla de papa',[2],30,['estufa'],[],[],430,17,36,24,{huevo:2,papa:.15,cebolla:.03,aceite:.02},['sarten','papa','huevo']],
+['r39','Ensalada de atún',[2],15,[],[],['keto','prot'],340,30,8,20,{atun:.5,lechuga:.25,tomate:.08,huevo:1,oliva:.01},['tazon','atun','lechuga']],
+['r40','Pizza casera margarita',[2],60,['horno'],['it'],[],700,28,86,26,{trigo:.12,salsa:.06,mozza:.08,tomate:.05,oliva:.01},['pizza','tomate','mozza']],
+['r41','Pollo salteado con brócoli y champiñones',[1,2],20,['estufa'],[],['keto','anti','prot'],400,42,12,20,{pechuga:.18,brocoli:.15,champi:.1,ajo:.1,oliva:.01},['sarten','brocoli','champi']],
+['r42','Empanadas de carne',[0,2,3],40,['estufa'],['ve','co'],[],560,22,54,28,{harina:.1,molida:.07,cebolla:.02,aceite:.04},['empanada','molida','harina']],
+['r43','Batido de fresa',[3,0],5,['licuadora'],[],[],220,9,36,5,{fresa:.15,leche:.25,panela:.01},['vaso','fresa','leche']],
+['r44','Plátano horneado con queso',[3],30,['horno'],['ve'],[],330,9,52,11,{platano:1,queso:.04,mantequilla:.005},['molde','platano','queso']],
+['r45','Fruta picada con yogur',[3],5,[],[],['anti'],200,8,34,4,{yogur:.15,cambur:.1,fresa:.08},['tazon','fresa','cambur']]
+].map(a=>({id:a[0],n:a[1],m:a[2],t:a[3],tools:a[4],st:a[5],dg:a[6],k:a[7],p:a[8],c:a[9],f:a[10],ing:a[11],img:a[12]}));
+const RX=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+const ARTBG=['#ffe1ee','#fff1c2','#e3ebff','#ffe8d6','#efe3ff'];
+
+const TOOLS=[['estufa','Cocina o estufa','Hornillas para ollas y sartén'],['horno','Horno',''],['licuadora','Licuadora',''],['freidora','Freidora de aire',''],['microondas','Microondas',''],['olla','Olla de presión','']];
+const STYLES=[['ve','Venezolana','Arepas, pabellón, cachapas','arepa'],['an','Andina tachirense','Pisca, pastelitos, arepa de trigo','andes'],['co','Colombiana','Calentado, bandeja, changua','cafe'],['mx','Mexicana','Tacos, chili, quesadillas','taco'],['it','Italiana','Pastas, lasaña, pizza','pizza']];
+const DIETS=[['veg','Vegetariana','Sin carne ni pescado','hoja'],['keto','Keto','Muy baja en carbohidratos','aguacate'],['anti','Antiinflamatoria','Legumbres, vegetales y pescado azul','corazon'],['prot','Alta en proteína','Más pollo, huevo y carne','pesa']];
+const EFFORT=[['rapido','Rápido y fácil','20 minutos o menos','rayo'],['normal','Normal','Hasta 45 minutos','reloj'],['elaborado','Elaborado','Me gusta cocinar con calma','gorro'],['mezcla','De todo un poco','Rápido y elaborado mezclado','dado']];
+const GOALS=[['ninguna','Sin meta','Como normal',0,'sonrisa'],['bajar','Bajar de peso','Unas 1.600 kcal al día',1600,'bajar'],['mantener','Mantenerme','Unas 2.000 kcal al día',2000,'mantener'],['subir','Subir de peso o masa','Unas 2.600 kcal al día',2600,'subir']];
+const ALLERG=[['g','Gluten','Trigo, pasta, avena, pan','espiga'],['l','Lácteos','Leche, queso, yogur','leche'],['h','Huevo','','huevo'],['p','Pescado y mariscos','','pescado'],['m','Maní','','mani2']];
+const DISLIKE=[['cebolla','Cebolla',['cebolla','cebollin']],['cilantro','Cilantro',['cilantro']],['pescado','Pescado',['pescado','atun','sardinas']],['champi','Champiñones',['champi']],['aguacate','Aguacate',['aguacate']],['brocoli','Brócoli',['brocoli']],['espinaca','Espinaca',['espinaca']],['platano','Plátano',['platano']],['chorizo','Chorizo',['chorizo']],['caraotas','Caraotas y frijoles',['caraotas','frijoles']],['auyama','Auyama',['auyama']],['carne','Carne de res',['carne','molida','res']]];
+const PANTRY=['arroz','harina','trigo','pasta','aceite','azucar','panela','caraotas','lentejas','huevo','leche','queso','cebolla','ajo','tomate','papa','platano','salsa','avena'];
+
+const STEPS=[
+{k:'store',t:'¿Dónde vas a hacer el mercado?',s:'Usamos los precios de referencia de ese sitio.'},
+{k:'people',t:'¿Para cuántos cocinas?',s:'Un niño cuenta como un poco más de media porción de adulto.'},
+{k:'meals',t:'¿Qué comidas quieres resolver?',s:'Puedes marcar varias.'},
+{k:'days',t:'¿Qué días vas a cocinar?',s:'Los días que no marques quedan fuera del plan y del carrito.'},
+{k:'tools',t:'¿Con qué cuentas en la cocina?',s:'Descartamos las recetas que necesiten algo que no tienes.'},
+{k:'styles',t:'¿Qué te gusta comer?',s:'Marca estilos y tipo de alimentación. Si no marcas nada, mezclamos de todo.'},
+{k:'effort',t:'¿Cuánto tiempo le quieres dedicar?',s:'Tiempo total por receta, contando la preparación.'},
+{k:'goal',t:'¿Llevas alguna meta de calorías?',s:'Si la tienes, priorizamos recetas que se acerquen a lo que te toca en cada comida.'},
+{k:'allergies',t:'¿Alguien en casa tiene alergias?',s:'Las recetas con esos ingredientes se descartan por completo.'},
+{k:'dislikes',t:'¿Hay algo que no se coma en tu casa?',s:'Lo sacamos de las recetas y del carrito.'},
+{k:'pantry',t:'¿Qué tienes ya en la despensa?',s:'No lo sumamos al carrito y preferimos recetas que lo aprovechen.'},
+{k:'budget',t:'¿Cuánto quieres gastar en la semana?',s:'Escríbelo en la moneda que manejes; lo convertimos con la tasa del día.'}];
+const SHORT=['Tienda','Personas','Comidas','Días','Utensilios','Gustos','Tiempo','Calorías','Alergias','No se come','Despensa','Presupuesto'];
+
+/* ---------- Precios publicados por el supermercado ---------- */
+let CFG=null;try{CFG=JSON.parse(document.getElementById('ml-cfg').textContent)}catch(e){}
+if(!CFG||typeof CFG!=='object'||!CFG.rates)CFG={v:1,updated:null,store:{name:'',zone:''},rates:{COP:4000,VES:300},items:{}};
+if(!CFG.items||typeof CFG.items!=='object')CFG.items={};if(!CFG.store)CFG.store={name:'',zone:''};
+const isIng=k=>Object.prototype.hasOwnProperty.call(ING,k);
+const BASE={},OFF={},SKU={},OUT=new Set();Object.keys(ING).forEach(i=>{BASE[i]=ING[i][2]});
+Object.keys(ING).forEach(i=>{const x=Object.prototype.hasOwnProperty.call(CFG.items,i)?CFG.items[i]:{};if(+x.p>0)ING[i][2]=+x.p;OFF[i]=Math.max(0,Math.min(90,Math.round(+x.off||0)));SKU[i]=String(x.sku||'').slice(0,40);if(x.out)OUT.add(i)});
+const OFFICIAL=!!CFG.updated,PILOT=!!String(CFG.store.name||'').trim();
+if(PILOT){STORES.piloto=[String(CFG.store.name).trim().slice(0,60),String(CFG.store.zone||'Táchira').trim().slice(0,60)||'Táchira',1,'cart'];STEPS.splice(0,1);SHORT.splice(0,1)}
+const KEY='mesallena-v2';
+const DEF={view:'welcome',step:0,tab:'carrito',disp:'COP',plan:[],checked:{},prices:{},order:null,pay:'',payRef:'',fav:{},mine:[],draft:null,
+ a:{store:'metro',storeName:'',adults:2,kids:1,meals:[0,1,2],days:[0,1,2,3,4,5,6],tools:['estufa','licuadora'],styles:[],diets:[],effort:'normal',goal:'ninguna',kcal:2000,prot:0,allergies:[],dislikes:[],dislikeText:'',pantry:['arroz','aceite','azucar','ajo'],budget:250000,cur:'COP',rates:{COP:4000,VES:300}}};
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const S=JSON.parse(JSON.stringify(DEF));
+if(saved){Object.assign(S,saved);S.a=Object.assign(JSON.parse(JSON.stringify(DEF.a)),saved.a||{})}
+if(!S.fav||typeof S.fav!=='object')S.fav={};if(!Array.isArray(S.mine))S.mine=[];
+S.mine.forEach(r=>{RECIPES.push(r);RX[r.id]=r});
+if(PILOT)S.a.store='piloto';else if(!STORES[S.a.store])S.a.store='metro';
+S.step=Math.max(0,Math.min(STEPS.length-1,+S.step||0));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const A=()=>S.a;
+
+/* ---------- Lógica ---------- */
+const RT=()=>OFFICIAL?CFG.rates:A().rates;
+const RATE=c=>c==='USD'?1:c==='COP'?+RT().COP:+RT().VES;
+function money(usd,c=S.disp){const v=usd*RATE(c);if(c==='COP')return '$'+Math.round(v).toLocaleString('es-CO')+' COP';if(c==='USD')return 'US$'+fmt(v);return 'Bs '+fmt(v)}
+const others=usd=>['COP','USD','VES'].filter(c=>c!==S.disp).map(c=>money(usd,c));
+const storeName=k=>k==='otro'?(A().storeName.trim()||'Mi supermercado'):STORES[k][0];
+const mult=(k=A().store)=>STORES[k][2];
+const portions=()=>A().adults+.6*A().kids;
+const fullPrice=id=>!OFFICIAL&&S.prices[id]!=null?S.prices[id]:ING[id][2];
+const price=id=>fullPrice(id)*(1-(OFF[id]||0)/100);
+const flags=r=>Object.keys(r.ing).map(i=>ING[i][4]).join('');
+function blocked(){const a=A(),b=new Set();DISLIKE.forEach(d=>{if(a.dislikes.includes(d[0]))d[2].forEach(i=>b.add(i))});
+  a.dislikeText.split(',').map(x=>x.trim().toLowerCase()).filter(x=>x.length>2).forEach(w=>Object.keys(ING).forEach(i=>{if(ING[i][0].toLowerCase().includes(w))b.add(i)}));return b}
+function hardOk(r,bl){const a=A(),f=flags(r);
+  if(!r.tools.every(t=>a.tools.includes(t)))return false;
+  if(Object.keys(r.ing).some(i=>OUT.has(i)&&!a.pantry.includes(i)))return false;
+  if(a.allergies.some(x=>f.includes(x)))return false;
+  if(a.diets.includes('veg')&&/[cp]/.test(f))return false;
+  if(a.diets.includes('keto')&&!r.dg.includes('keto'))return false;
+  return !Object.keys(r.ing).some(i=>bl.has(i))}
+const timeOk=r=>A().effort==='rapido'?r.t<=20:A().effort==='normal'?r.t<=45:true;
+function cands(m,bl=blocked()){const h=RECIPES.filter(r=>r.m.includes(m)&&hardOk(r,bl));const t=h.filter(timeOk);return t.length?t:h}
+function possible(){const bl=blocked(),s=new Set();A().meals.forEach(m=>cands(m,bl).forEach(r=>s.add(r.id)));return s.size}
+function score(r,m){const a=A();let s=1;if(S.fav[r.id])s+=3;{const o=Object.keys(r.ing).filter(i=>OFF[i]>0&&!a.pantry.includes(i)).length;if(o)s+=1+o}if(r.mine)s+=1.5;
+  if(a.styles.some(x=>r.st.includes(x)))s+=3;
+  a.diets.forEach(d=>{if((d==='anti'||d==='prot')&&r.dg.includes(d))s+=2});
+  if(a.effort==='elaborado'&&r.t>=40)s+=1.5;
+  if(a.goal!=='ninguna'){const sh=SHARE[m]/a.meals.reduce((x,i)=>x+SHARE[i],0);if(r.k)s+=2-Math.min(2,Math.abs(r.k-a.kcal*sh)/250);if(a.prot>0&&r.k)s+=1.5-Math.min(1.5,Math.abs(r.p-a.prot*sh)/15)}
+  const ids=Object.keys(r.ing);s+=1.5*ids.filter(i=>a.pantry.includes(i)).length/ids.length;return s}
+const perServ=(r,k)=>Object.keys(r.ing).reduce((s,i)=>s+(A().pantry.includes(i)?0:r.ing[i]*price(i)*mult(k)),0);
+function agg(){const a={},P=portions();S.plan.forEach(s=>{const r=RX[s.id];if(!r)return;for(const i in r.ing)a[i]=(a[i]||0)+r.ing[i]*P});return a}
+const buyQty=(i,q)=>COUNT[ING[i][1]]?Math.ceil(q-1e-9):q;
+const lineCost=(i,q,k)=>buyQty(i,q)*price(i)*mult(k);
+function total(k){const g=agg();return Object.keys(g).filter(i=>!A().pantry.includes(i)).reduce((s,i)=>s+lineCost(i,g[i],k),0)}
+const budgetUsd=()=>A().budget/RATE(A().cur);
+function qtyTxt(i,q){const u=ING[i][1];if(COUNT[u]){const n=Math.ceil(q-1e-9);return n+' '+(n===1?{unid:'unid.',lata:'lata',manojo:'manojo',cabeza:'cabeza',paq:'paquete'}[u]:COUNT[u])}
+  if(q<1)return Math.max(10,Math.round(q*100)*10)+(u==='kg'?' g':' ml');return fmt(q)+' '+u}
+
+function generate(){
+  const a=A(),bl=blocked(),use={},plan=[],keep={};
+  (S.plan||[]).forEach(s=>{if(s.lock&&(s.free||(RX[s.id]&&hardOk(RX[s.id],bl))))keep[s.d+'-'+s.m]=s});
+  [...a.days].sort().forEach(d=>[...a.meals].sort().forEach(m=>{const k=keep[d+'-'+m];plan.push(k?{d,m,id:k.free?null:k.id,lock:true,free:!!k.free}:{d,m,id:null})}));
+  plan.forEach(s=>{if(s.lock){if(s.id)use[s.id]=(use[s.id]||0)+1;return}const c=cands(s.m,bl);if(!c.length)return;let pool=c.filter(r=>(use[r.id]||0)<2);if(!pool.length)pool=c;
+    const w=pool.map(r=>score(r,s.m)**2),sum=w.reduce((x,y)=>x+y,0);let x=Math.random()*sum,j=0;while(j<pool.length-1&&(x-=w[j])>0)j++;
+    s.id=pool[j].id;use[s.id]=(use[s.id]||0)+1});
+  S.plan=plan;
+  for(let k=0;k<400&&total()>budgetUsd();k++){
+    let best=-1,bc=-1;
+    plan.forEach((s,i)=>{const r=RX[s.id];if(!r||s.lock)return;const c=perServ(r);if(c>bc&&cands(s.m,bl).some(x=>perServ(x)<c-.005)){bc=c;best=i}});
+    if(best<0)break;
+    const ch=cands(plan[best].m,bl).filter(x=>perServ(x)<bc-.005).sort((x,y)=>perServ(y)-perServ(x));
+    plan[best].id=ch[Math.floor(Math.random()*Math.min(3,ch.length))].id;
+  }
+  S.checked={};
+}
+
+/* ---------- Vistas ---------- */
+const SINGLE=new Set(['store','effort','goal','pay']);
+const HEART=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const LOCK=`<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const DISH=[['plato','Plato servido'],['sopa','Sopa o crema'],['tazon','En tazón'],['arepa','Arepa'],['empanada','Empanada o pastelito'],['sarten','A la sartén'],['pastas','Pasta'],['taco','Con tortilla'],['molde','Al horno'],['vaso','Bebida']];
+const unitIn=id=>({kg:'g',L:'ml'}[ING[id][1]]||ING[id][1]);
+const newDraft=()=>({n:'',dish:'plato',m:[1],t:30,k:'',ing:[['arroz','80'],['pollo','150']],steps:''});
+let pendingDel=null;
+// Preparación de cada receta
+const PREP={
+r1:['Mezcla la harina de trigo con el azúcar, una pizca de sal y la mantequilla.','Agrega la leche poco a poco y amasa hasta que la masa no se pegue.','Forma arepas delgadas y cocínalas en budare a fuego medio, 5 minutos por lado.','Ábrelas y rellénalas con queso rallado.'],
+r2:['Amasa la harina con una pizca de azúcar, sal y agua hasta tener una masa lisa. Deja reposar 15 minutos.','Estírala muy fina, corta círculos y rellena con queso desmenuzado.','Cierra presionando los bordes con un tenedor.','Fríe en aceite caliente hasta dorar y escurre sobre papel.'],
+r3:['Sofríe el cebollín picado con un poco de aceite.','Agrega agua, sal y la papa en cubos. Cocina 15 minutos.','Añade la leche y, a fuego bajo, rompe los huevos dentro sin revolver hasta que cuajen.','Sirve con el queso en cubos y cilantro picado.'],
+r4:['Amasa la harina con agua tibia y sal, forma las arepas y ásalas 8 minutos por lado.','Sofríe la cebolla y el tomate picados 3 minutos.','Agrega los huevos batidos y revuelve hasta que cuajen.','Abre las arepas y rellénalas con el perico.'],
+r5:['Amasa la harina con agua tibia y sal, y forma las arepas.','Ásalas en budare 8 minutos por lado, hasta que suenen huecas al tocarlas.','Rellena con queso rallado y tajadas de aguacate.'],
+r6:['Desgrana los jojotos y licúalos con el azúcar, sal y un chorrito de agua hasta tener una mezcla espesa.','Engrasa el budare con mantequilla y vierte un cucharón de mezcla.','Cocina a fuego medio 3 minutos por lado.','Dóblala con una lonja de queso de mano adentro.'],
+r7:['Calienta el arroz y los frijoles ya cocidos en un sartén con un poco de aceite.','Sofríe el chorizo en rodajas y mézclalo.','Fríe el huevo aparte y sírvelo encima.'],
+r8:['Calienta la leche con un poco de agua y sal sin dejar que hierva fuerte.','Agrega el cebollín picado y rompe los huevos dentro. Cocina 3 minutos.','Sirve con cilantro y trozos de pan.'],
+r9:['Cocina la avena en la leche con la panela 5 minutos, revolviendo.','Agrega canela al gusto.','Sirve con rodajas de cambur.'],
+r10:['Bate los huevos con sal.','Saltea la espinaca en la mantequilla 1 minuto.','Vierte los huevos, agrega el queso y dobla cuando cuaje.'],
+r11:['Bate los huevos con sal.','Revuélvelos en un sartén con aceite a fuego bajo.','Sirve con el aguacate y el tomate picados.'],
+r12:['Lava y pica las fresas.','Sirve el yogur con las fresas y la avena por encima.'],
+r13:['Corta las tortillas en triángulos y fríelas hasta que estén crujientes.','Calienta la salsa con la cebolla picada y agrega los totopos.','Sirve con huevo frito y queso desmenuzado.'],
+r14:['Tuesta el pan.','Úntalo con mantequilla de maní y cúbrelo con rodajas de cambur.'],
+r15:['Cocina la carne en agua con sal 60 minutos, deja enfriar y desmecha.','Sofríe cebolla y pimentón, agrega la carne y un poco del caldo, y cocina 10 minutos.','Prepara el arroz blanco y calienta las caraotas.','Fríe las tajadas de plátano maduro y sirve todo junto.'],
+r16:['Dora las piezas de pollo en una olla.','Agrega cebolla, pimentón y tomate picados. Tapa y cocina 30 minutos a fuego bajo.','Sirve con arroz blanco.'],
+r17:['Cocina el pollo en agua con sal 20 minutos.','Agrega la yuca, la papa, la auyama, la zanahoria y el jojoto en trozos. Cocina 25 minutos.','Termina con cilantro picado antes de servir.'],
+r18:['Calienta los frijoles y prepara el arroz.','Sofríe la carne molida sazonada y el chorizo.','Fríe el plátano maduro y el huevo.','Sirve todo en un plato con el aguacate.'],
+r19:['Dora el pollo en trozos con un poco de aceite.','Agrega la zanahoria y el pimentón picados, luego el arroz y el doble de agua.','Tapa y cocina a fuego bajo 20 minutos.'],
+r20:['Sofríe la cebolla y el ajo, agrega las lentejas y agua, y cocina 30 minutos.','Prepara el arroz blanco.','Fríe tajadas de plátano y sirve todo junto.'],
+r21:['Calienta las caraotas con un sofrito de cebolla.','Prepara el arroz blanco.','Fríe el huevo y sírvelo encima.'],
+r22:['Sazona el pescado con sal y limón y fríelo 4 minutos por lado.','Corta el plátano verde en ruedas, fríelas, aplástalas y vuelve a freírlas.','Sirve con ensalada de lechuga.'],
+r23:['Sofríe la cebolla, agrega la carne molida y dórala.','Añade la salsa de tomate y cocina 15 minutos.','Cocina la pasta en agua con sal y mézclala con la salsa.'],
+r24:['Sofríe el ajo en aceite de oliva sin que se queme.','Agrega el tomate picado y cocina 10 minutos.','Mezcla con la pasta cocida y el queso rallado.'],
+r25:['Dora la carne molida y cocínala con la salsa de tomate 15 minutos.','Haz una bechamel con la mantequilla, la harina y la leche.','Arma capas de pasta, carne, bechamel y mozzarella.','Hornea a 180 °C por 35 minutos.'],
+r26:['Sazona el pollo con ajo, limón, sal y aceite.','Acomódalo en una bandeja con las papas en cuartos.','Hornea a 200 °C por 45 minutos, volteando a la mitad.'],
+r27:['Sofríe la cebolla y la carne molida con sal y comino.','Calienta las tortillas en un sartén.','Rellena con carne, lechuga, tomate y aguacate.'],
+r28:['Dora la carne molida con la cebolla y el pimentón.','Agrega los frijoles cocidos y la salsa de tomate.','Cocina 25 minutos a fuego bajo y ajusta sal y picante.'],
+r29:['Sazona la pechuga con sal y limón.','Cocínala a la plancha 5 minutos por lado.','Sirve con lechuga, tomate y aguacate aliñados con aceite de oliva.'],
+r30:['Calienta los garbanzos cocidos con la cúrcuma y sal.','Saltea la espinaca y la zanahoria rallada 2 minutos.','Sirve en un tazón y aliña con aceite de oliva y limón.'],
+r31:['Sofríe la cebolla y el tomate picados.','Agrega las sardinas con su salsa y cocina 5 minutos.','Sirve con arroz blanco.'],
+r32:['Sazona el bistec con sal y dóralo a fuego alto 3 minutos por lado.','En el mismo sartén sofríe la cebolla y el tomate en ruedas y ponlos encima.','Sirve con ensalada de lechuga.'],
+r33:['Sazona el pollo con ajo, sal y limón.','Cocínalo en la freidora de aire a 200 °C por 22 minutos.','Agrega el brócoli los últimos 8 minutos.'],
+r34:['Cocina y desmecha el pollo.','Machaca el aguacate con cebolla picada, sal y limón, y mézclalo con el pollo.','Asa las arepas y rellénalas.'],
+r35:['Asa las arepas.','Calienta las caraotas.','Rellena con caraotas y queso rallado.'],
+r36:['Sofríe la cebolla y el jengibre.','Agrega la auyama en cubos, la cúrcuma y agua, y cocina 20 minutos.','Licúa con la leche hasta que quede cremosa y ajusta la sal.'],
+r37:['Cocina y desmecha el pollo con el pimentón picado.','Rellena las tortillas con pollo y mozzarella y dóblalas.','Dóralas en un sartén 2 minutos por lado.'],
+r38:['Corta la papa y la cebolla en láminas y fríelas a fuego bajo 15 minutos.','Escúrrelas y mézclalas con los huevos batidos y sal.','Cuaja en un sartén 4 minutos, voltea con un plato y cocina 3 minutos más.'],
+r39:['Cocina el huevo 10 minutos y córtalo.','Mezcla la lechuga, el tomate, el atún escurrido y el huevo.','Aliña con aceite de oliva y sal.'],
+r40:['Amasa la harina con agua tibia, sal y levadura, y deja reposar 30 minutos.','Estira la masa y cúbrela con salsa, mozzarella y rodajas de tomate.','Hornea a 230 °C entre 12 y 15 minutos y termina con aceite de oliva.'],
+r41:['Corta la pechuga en tiras y dórala en aceite de oliva.','Agrega el ajo, el brócoli y los champiñones, y saltea 5 minutos.','Ajusta la sal y sirve.'],
+r42:['Sofríe la carne molida con la cebolla y sal.','Amasa la harina con agua tibia y sal.','Estira la masa sobre un plástico, rellena, cierra y corta el borde con un plato.','Fríe en aceite caliente hasta dorar.'],
+r43:['Licúa las fresas con la leche y la panela.','Sirve frío.'],
+r44:['Corta el plátano maduro a lo largo sin separarlo del todo.','Rellénalo con el queso y un poco de mantequilla.','Hornea a 200 °C por 25 minutos.'],
+r45:['Pica el cambur y las fresas.','Sirve con el yogur por encima.']};
+function usesHtml(set){if(!set)return'';const ids=[...set];
+  return `<span class="uses" title="${esc('Para: '+ids.map(id=>RX[id].n).join(', '))}">${ids.slice(0,3).map(id=>`<span class="mini">${ic(RX[id].img[0])}</span>`).join('')}${ids.length>3?`<span class="more">+${ids.length-3}</span>`:''}</span>`}
+function listText(){const g=agg(),a=A();return `Mercado de la semana, ${storeName(a.store)}\n`+Object.keys(CAT).map(c=>{const r=Object.keys(g).filter(i=>ING[i][3]===c&&!a.pantry.includes(i));return r.length?`\n${CAT[c]}\n`+r.map(i=>`- ${ING[i][0]}: ${qtyTxt(i,g[i])} (${money(lineCost(i,g[i]))})`).join('\n'):''}).join('')+`\n\nTotal: ${money(total())} / ${others(total()).join(' / ')}`}
+const CUR=[['COP','Pesos'],['USD','Dólares'],['VES','Bolívares']];
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5a1f"/><circle cx="11.5" cy="12" r="2.6" fill="#ffc42e"/><circle cx="16.5" cy="10" r="2.6" fill="#fff"/><circle cx="21.5" cy="12.5" r="2.6" fill="#2747d8"/><path d="M6.5 15.5h19a9.5 9 0 0 1-19 0z" fill="#fff"/></svg>`;
+const CHECK=`<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const convHtml=u=>CUR.map(([c,l])=>`<div><dt>${l}</dt><dd>${money(u,c)}</dd></div>`).join('');
+function summ(k){const a=A();switch(k){
+  case'store':return storeName(a.store);
+  case'people':return plural(a.adults,'adulto','adultos')+(a.kids?', '+plural(a.kids,'niño','niños'):'');
+  case'meals':return a.meals.length?[...a.meals].sort().map(m=>MEALS[m]).join(', '):'Sin elegir';
+  case'days':return a.days.length===7?'Toda la semana':a.days.length?[...a.days].sort().map(d=>DAYS[d].slice(0,3)).join(', '):'Sin elegir';
+  case'tools':return a.tools.length?a.tools.map(t=>TOOLS.find(x=>x[0]===t)[1]).join(', '):'Ninguno';
+  case'styles':{const l=[...a.styles.map(s=>STYLES.find(x=>x[0]===s)[1]),...a.diets.map(d=>DIETS.find(x=>x[0]===d)[1])];return l.length?l.join(', '):'De todo'}
+  case'effort':return EFFORT.find(x=>x[0]===a.effort)[1];
+  case'goal':return a.goal==='ninguna'?'Sin meta':a.kcal.toLocaleString('es-VE')+' kcal'+(a.prot?`, ${a.prot} g de proteína`:'');
+  case'allergies':return a.allergies.length?a.allergies.map(x=>ALLERG.find(y=>y[0]===x)[1]).join(', '):'Ninguna';
+  case'dislikes':{const n=a.dislikes.length+a.dislikeText.split(',').filter(x=>x.trim()).length;return n?plural(n,'cosa','cosas'):'Nada'}
+  case'pantry':return a.pantry.length?plural(a.pantry.length,'producto','productos'):'Nada';
+  case'budget':return money(budgetUsd(),a.cur)}}
+
+const tile=(g,v,label,desc,on,icon)=>`<button type="button" class="tile${SINGLE.has(g)?' one':''}" data-g="${g}" data-v="${v}" aria-pressed="${!!on}">${bub(icon)}<span class="tx"><b>${label}</b>${desc?`<small>${desc}</small>`:''}</span></button>`;
+function stepBody(k){const a=A();
+  switch(k){
+  case'store':return `<div class="tiles">${Object.keys(STORES).map(s=>tile('store',s,STORES[s][0],STORES[s][1],a.store===s,STORES[s][3])).join('')}</div>`+
+    (a.store==='otro'?`<label class="f extra" for="f-store">Nombre del sitio<input id="f-store" data-in="storeName" value="${esc(a.storeName)}" placeholder="Ej. Supermercado de mi urbanización"></label>`:'');
+  case'people':return `<div class="pp">${[['adults','Adultos','13 años o más','adulto','adulto'],['kids','Niños','De 2 a 12 años','nino','niño']].map(([f,l,d,ico,one])=>`<div class="stp">${bub(ico)}<div class="tx"><b>${l}</b><small>${d}</small></div><div class="ctr"><button type="button" data-ct="${f}" data-d="-1" aria-label="Quitar un ${one}"${a[f]<=0?' disabled':''}>−</button><output aria-live="polite">${a[f]}</output><button type="button" data-ct="${f}" data-d="1" aria-label="Agregar un ${one}"${a[f]>=12?' disabled':''}>+</button></div></div>`).join('')}</div>`;
+  case'meals':return `<div class="tiles">${MEALS.map((m,i)=>tile('meals',i,m,['Para arrancar el día','La comida fuerte','Algo más ligero','Entre comidas'][i],a.meals.includes(i),MEALIC[i])).join('')}</div>`;
+  case'days':return `<div class="dgrid">${DAYS.map((d,i)=>`<button type="button" class="dbtn" data-g="days" data-v="${i}" aria-pressed="${a.days.includes(i)}" aria-label="${d}">${d.slice(0,3)}</button>`).join('')}</div>
+    <div class="quick"><button type="button" class="btn sm" data-g="alldays" data-v="x">${a.days.length===7?'Quitar todos':'Toda la semana'}</button><button type="button" class="btn sm" data-g="weekdays" data-v="x">Lunes a viernes</button><button type="button" class="btn sm" data-g="weekend" data-v="x">Solo fin de semana</button></div>`;
+  case'tools':return `<div class="tiles">${TOOLS.map(t=>tile('tools',t[0],t[1],t[2],a.tools.includes(t[0]),t[0])).join('')}</div>`;
+  case'styles':return `<h2 class="grp">Cocina</h2><div class="tiles">${STYLES.map(t=>tile('styles',t[0],t[1],t[2],a.styles.includes(t[0]),t[3])).join('')}</div><h2 class="grp">Alimentación</h2><div class="tiles">${DIETS.map(t=>tile('diets',t[0],t[1],t[2],a.diets.includes(t[0]),t[3])).join('')}</div>`;
+  case'effort':return `<div class="tiles">${EFFORT.map(t=>tile('effort',t[0],t[1],t[2],a.effort===t[0],t[3])).join('')}</div>`;
+  case'goal':return `<div class="tiles">${GOALS.map(t=>tile('goal',t[0],t[1],t[2],a.goal===t[0],t[4])).join('')}</div>`+
+    (a.goal!=='ninguna'?`<div class="two extra2"><label class="f" for="f-kcal">Calorías al día por adulto<input id="f-kcal" type="number" min="1000" max="4500" step="50" data-in="kcal" value="${a.kcal}" inputmode="numeric"></label><label class="f" for="f-prot">Proteína al día por adulto, en gramos<input id="f-prot" type="number" min="0" max="300" step="5" data-in="prot" value="${a.prot}" inputmode="numeric"></label></div>`:'');
+  case'allergies':return `<div class="tiles">${ALLERG.map(t=>tile('allergies',t[0],t[1],t[2],a.allergies.includes(t[0]),t[3])).join('')}${tile('noallerg','x','Ninguna','Comemos de todo',!a.allergies.length,'listo')}</div>`;
+  case'dislikes':return `<div class="tiles">${DISLIKE.map(t=>tile('dislikes',t[0],t[1],'',a.dislikes.includes(t[0]),t[2][0])).join('')}</div><label class="f extra" for="f-dis">Algo más que no se coma<input id="f-dis" data-in="dislikeText" value="${esc(a.dislikeText)}" placeholder="Ej. pimentón, jengibre"></label>`;
+  case'pantry':return `<div class="tiles">${PANTRY.map(i=>tile('pantry',i,ING[i][0],'',a.pantry.includes(i),i)).join('')}</div>`;
+  case'budget':return `<div class="bud"><label class="f" for="f-budget">Presupuesto semanal<input id="f-budget" type="number" min="1" step="any" data-in="budget" value="${a.budget}" inputmode="decimal"></label><div class="seg" role="group" aria-label="Moneda del presupuesto">${CUR.map(([c,l])=>`<button type="button" data-cur="${c}" aria-pressed="${a.cur===c}">${l}</button>`).join('')}</div></div>
+    <dl class="conv" id="conv">${convHtml(budgetUsd())}</dl>
+    ${OFFICIAL?`<p class="ratenote">Tasa del día${PILOT?' en '+esc(STORES.piloto[0]):''}: 1 US$ = ${fmt(+CFG.rates.VES)} Bs y ${Math.round(+CFG.rates.COP).toLocaleString('es-CO')} pesos. Actualizada el ${esc(when(CFG.updated))}.</p>`:`<fieldset class="rates"><legend>Tasa del día</legend><label class="f" for="f-cop">Pesos por dólar<input id="f-cop" type="number" min="1" step="any" data-in="rate.COP" value="${a.rates.COP}" inputmode="decimal"></label><label class="f" for="f-ves">Bolívares por dólar<input id="f-ves" type="number" min="0.01" step="any" data-in="rate.VES" value="${a.rates.VES}" inputmode="decimal"></label></fieldset>`}`;
+  }}
+function stepValid(k){const a=A();if(k==='meals'&&!a.meals.length)return 'Marca al menos una comida.';if(k==='days'&&!a.days.length)return 'Marca al menos un día.';if(k==='people'&&a.adults+a.kids<1)return 'Tiene que comer al menos una persona.';if(k==='budget'&&!(a.budget>0))return 'Escribe un monto mayor que cero.';return ''}
+const countHtml=n=>n?`<b>${n} recetas</b> encajan con tus respuestas`:'<b>Ninguna receta encaja.</b> Quita algún filtro o marca más utensilios.';
+const barHtml=()=>`<header class="bar"><div class="bar-in"><button type="button" class="logo" id="home" aria-label="Mesa Llena, ir al inicio">${LOGO}<span>Mesa Llena</span></button>${S.view==='result'?`<div class="seg" role="group" aria-label="Moneda">${CUR.map(([c])=>`<button type="button" data-disp="${c}" aria-pressed="${S.disp===c}">${c==='VES'?'Bs':c}</button>`).join('')}</div>`:`<span class="bar-note">${PILOT?esc(STORES.piloto[0]):'Mercado semanal en Táchira'}</span>`}${ADMIN&&S.view!=='admin'?'<button class="btn sm adm" id="admin" type="button">Panel</button>':''}${S.view==='admin'?'<button class="btn sm adm" id="asclient" type="button">Ver como cliente</button>':''}</div></header>`;
+
+function renderWizard(){
+  const st=STEPS[S.step],n=possible(),err=stepValid(st.k),last=S.step===STEPS.length-1;
+  $('#app').innerHTML=`${barHtml()}
+  <div class="wz">
+    <nav class="steps" aria-label="Pasos"><ol>${STEPS.map((s,i)=>`<li><button type="button" data-jump="${i}" class="${i<S.step?'done':''}"${i===S.step?' aria-current="step"':''}><span class="n">${i<S.step?CHECK:i+1}</span><span class="sx"><b>${SHORT[i]}</b><small>${esc(summ(s.k))}</small></span></button></li>`).join('')}</ol></nav>
+    <main class="q">
+      <div class="mprog"><span>Paso ${S.step+1} de ${STEPS.length}</span><i style="--p:${(S.step+1)/STEPS.length*100}%"></i></div>
+      <h1 id="qt" tabindex="-1">${st.t}</h1>
+      <p class="lede">${st.s}</p>
+      <div id="body">${stepBody(st.k)}</div>
+      <p class="hint" id="hint" role="alert">${err}</p>
+    </main>
+  </div>
+  <footer class="act"><div class="act-in"><p id="count" class="${n?'':'zero'}">${countHtml(n)}</p>${S.step?'<button class="btn" id="back" type="button">Atrás</button>':''}<button class="btn main" id="next" type="button"${err||(last&&!n)?' disabled':''}>${last?'Armar mi mercado':'Siguiente'}<span class="k">Enter</span></button></div></footer>`;
+}
+function refreshWizardBits(){const st=STEPS[S.step],n=possible(),err=stepValid(st.k),last=S.step===STEPS.length-1;
+  const c=$('#count');c.className=n?'':'zero';c.innerHTML=countHtml(n);
+  $('#hint').textContent=err;$('#next').disabled=!!err||(last&&!n);
+  const cv=$('#conv');if(cv)cv.innerHTML=convHtml(budgetUsd());
+  const sm=document.querySelector(`[data-jump="${S.step}"] small`);if(sm)sm.textContent=summ(st.k)}
+
+function renderResult(){
+  const a=A(),t=total(),b=budgetUsd(),over=t>b,lines=cartLines(),nRec=new Set(S.plan.filter(s=>s.id).map(s=>s.id)).size;
+  $('#app').innerHTML=`${barHtml()}
+  <section class="sum"><div class="sum-g">
+    <div><h1>Tu mercado de la semana</h1>
+      <dl class="facts"><div><dt>Tienda</dt><dd>${esc(storeName(a.store))}</dd></div><div><dt>Personas</dt><dd>${summ('people')}</dd></div><div><dt>Días</dt><dd>${summ('days')}</dd></div><div><dt>Comidas</dt><dd>${summ('meals')}</dd></div></dl>
+      <div class="acts"><button class="btn main" id="gocaja" type="button">Ir a caja rápida</button><button class="btn" id="edit" type="button">Editar respuestas</button><button class="btn ghost" id="regen" type="button">Cambiar recetas</button></div></div>
+    <div class="tcard${over?' over':''}"><span class="tl">Total estimado</span><b class="big">${money(t)}</b><div class="alt">${others(t).map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="meter" role="meter" aria-label="Presupuesto usado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100,t/(b||1)*100))}"><i style="width:${Math.min(100,t/(b||1)*100)}%"></i></div>
+      <div class="tst"><span>${over?`Te pasas por <b>${money(t-b)}</b>`:`Te sobran <b>${money(b-t)}</b>`}</span><span>de <b>${money(b)}</b></span></div>${(()=>{const sv=savings();return sv>.005?`<p class="sav">Ahorras ${money(sv)} con las ofertas de la semana</p>`:''})()}</div>
+  </div></section>
+  <div class="page">
+    ${over?`<p class="warn"><b>El plan se pasa del presupuesto.</b> Ya usamos las recetas más económicas que cumplen tus respuestas. Prueba con menos comidas o días, o sube el monto.</p>`:''}
+    <div class="tabs" role="tablist">${[['carrito','Lista de compras',lines.length],['semana','Semana',''],['recetas','Recetas',nRec],['mis','Mis recetas',Object.keys(S.fav).length+S.mine.length],['caja','Caja rápida','']].map(([k,l,c])=>`<button role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>
+    <section class="pane" role="tabpanel">${S.tab==='carrito'?cartHtml():S.tab==='semana'?weekHtml():S.tab==='recetas'?recHtml():S.tab==='mis'?misHtml():cajaHtml()}</section>
+    <p class="note">${OFFICIAL?`Precios ${PILOT?'de '+esc(STORES.piloto[0])+' ':''}publicados el ${esc(when(CFG.updated))}, con tasa de ${fmt(+CFG.rates.VES)} Bs y ${Math.round(+CFG.rates.COP).toLocaleString('es-CO')} pesos por dólar. Pueden variar en tienda.`:'Precios de referencia aproximados para Táchira. Corrige cualquier precio en la lista y la tasa del día en Editar respuestas; todo se recalcula y se guarda en este navegador.'}</p>
+  </div>`;
+}
+function cartHtml(){
+  const g=agg(),a=A(),ids=Object.keys(g),buy=ids.filter(i=>!a.pantry.includes(i)),home=ids.filter(i=>a.pantry.includes(i)),r=RATE(S.disp);
+  if(!ids.length)return '<p class="empty">El plan no tiene recetas. Usa "Cambiar recetas" o edita tus respuestas.</p>';
+  const done=buy.filter(i=>S.checked[i]).length,by={};
+  S.plan.forEach(s=>{const x=RX[s.id];if(!x)return;for(const i in x.ing)(by[i]=by[i]||new Set()).add(x.id)});
+  return `<div class="cart"><div class="cart-h"><span>${done} de ${buy.length} en el carrito</span><div class="acts">${done?'<button class="btn sm ghost" id="uncheck" type="button">Desmarcar todo</button>':''}<button class="btn sm" id="copy" type="button">Copiar lista</button><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(listText())}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div>
+  ${Object.keys(CAT).map(c=>{const rows=buy.filter(i=>ING[i][3]===c).sort((x,y)=>ING[x][0].localeCompare(ING[y][0]));if(!rows.length)return'';const st=rows.reduce((s,i)=>s+lineCost(i,g[i]),0);
+    return `<div class="cat"><div class="cat-h"><h3>${CAT[c]}</h3><span>${money(st)}</span></div>${rows.map(i=>{const ck=!!S.checked[i],u=price(i)*mult()*r;return `<div class="row${ck?' done':''}"><label><input type="checkbox" data-c="${i}"${ck?' checked':''}>${bub(i)}<span><b>${esc(ING[i][0])}</b>${OFF[i]?`<span class="off">-${OFF[i]}%</span>`:''}<small>${qtyTxt(i,g[i])}</small></span>${usesHtml(by[i])}</label>${OFFICIAL?`<span class="pu ro"><span>${money(u/r)}</span><span>por ${ING[i][1]}</span></span>`:`<span class="pu"><input type="number" min="0" step="any" data-p="${i}" value="${S.disp==='COP'?Math.round(u):u.toFixed(2)}" aria-label="Precio de ${esc(ING[i][0])} por ${ING[i][1]}">por ${ING[i][1]}</span>`}<span class="sub">${money(lineCost(i,g[i]))}</span></div>`}).join('')}</div>`}).join('')}
+  <div class="tot"><span>Total</span><span>${money(total())}<small>${others(total()).join(' / ')}</small></span></div>
+  ${home.length?`<div class="home"><h3>Ya lo tienes en casa</h3><p>No está sumado. Revisa que te alcance para la semana.</p><div class="chips">${home.map(i=>`<span>${bub(i)}${esc(ING[i][0])}, ${qtyTxt(i,g[i])}</span>`).join('')}</div></div>`:''}</div>`;
+}
+function weekHtml(){const a=A(),ms=[...a.meals].sort(),P=portions(),goal=a.goal!=='ninguna';
+  return `<p class="lead">Toca una comida para elegir tú la receta, fijarla o dejarla libre. Lo que fijes se mantiene al tocar "Cambiar recetas".</p>`+[...a.days].sort().map(d=>{let k=0,p=0;const cells=ms.map(m=>{const i=S.plan.findIndex(s=>s.d===d&&s.m===m),s=i>=0?S.plan[i]:null,r=s&&s.id?RX[s.id]:null;if(r){k+=r.k;p+=r.p}
+    if(s&&s.free)return `<button type="button" class="slot free" data-i="${i}" style="--c:${MC[m]}">${bub('sonrisa')}<span class="ml">${MEALS[m]}</span><b>Libre</b><span class="rm">Sobras o comer fuera</span></button>`;
+    return `<button type="button" class="slot" data-i="${i}" style="--c:${MC[m]}"${i<0?' disabled':''}>${s&&s.lock&&r?`<span class="lk" title="Receta fijada">${LOCK}</span>`:''}${bub(r?r.img[0]:'sonrisa')}<span class="ml">${MEALS[m]}</span>${r?`<b>${esc(r.n)}</b><span class="rm">${r.t} min, ${money(perServ(r)*P)}</span>`:'<b class="e">Sin receta posible</b>'}</button>`}).join('');
+    return `<div class="day" style="--n:${ms.length}"><div class="dh"><h3>${DAYS[d]}</h3><span title="Calorías por adulto">${k.toLocaleString('es-VE')}${goal?` de ${a.kcal.toLocaleString('es-VE')}`:''} kcal</span><span title="Proteína por adulto">Prot. ${p}${goal&&a.prot?` de ${a.prot}`:''} g</span></div>${cells}</div>`}).join('')}
+function recHtml(){const used={};S.plan.forEach(s=>{if(s.id&&RX[s.id])(used[s.id]=used[s.id]||[]).push(s)});
+  const ids=Object.keys(used);if(!ids.length)return '<p class="empty">Todavía no hay recetas.</p>';
+  return `<div class="grid">${ids.map((id,n)=>cardHtml(RX[id],n,`<p class="meta2">En el plan: ${used[id].map(s=>`${DAYS[s.d]} (${MEALS[s.m].toLowerCase()})`).join(', ')}</p>`)).join('')}</div>`}
+function misHtml(){const favs=RECIPES.filter(r=>S.fav[r.id]),d=S.draft;
+  return `<div class="mis"><section><div class="sec-h"><h2 class="h2">Favoritas</h2><span class="c">${favs.length}</span></div>
+    ${favs.length?`<div class="grid">${favs.map((r,n)=>cardHtml(r,n)).join('')}</div>`:'<p class="empty">Toca el corazón de cualquier receta para guardarla aquí. Las favoritas salen más seguido cuando se arma el plan.</p>'}</section>
+    <section><div class="sec-h"><h2 class="h2">Creadas por ti</h2><span class="c">${S.mine.length}</span>${d?'':'<button class="btn sm main" id="newrec" type="button">Agregar receta</button>'}</div>
+    ${d?formHtml(d):''}
+    ${S.mine.length?`<div class="grid">${S.mine.map((r,n)=>cardHtml(r,n+2,`<div class="acts"><button type="button" class="btn sm ghost" data-del="${r.id}">${pendingDel===r.id?'Toca otra vez para eliminar':'Eliminar receta'}</button></div>`)).join('')}</div>`:(d?'':'<p class="empty">Agrega las recetas de tu casa. Entran al plan y sus ingredientes se suman al carrito como cualquier otra.</p>')}</section></div>`}
+function formHtml(d){const ings=Object.keys(ING).sort((x,y)=>ING[x][0].localeCompare(ING[y][0]));
+  return `<form class="rform" id="rform" novalidate>
+    <div class="two"><label class="f" for="r-n">Nombre<input id="r-n" data-dr="n" value="${esc(d.n)}" placeholder="Ej. Mute de la abuela" maxlength="60" autocomplete="off"></label>
+    <label class="f" for="r-dish">Tipo de plato<select id="r-dish" data-dr="dish">${DISH.map(([k,l])=>`<option value="${k}"${d.dish===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <fieldset class="fs"><legend>Sirve para</legend><div class="quick" style="margin:0">${MEALS.map((m,i)=>`<button type="button" class="chip" data-drm="${i}" aria-pressed="${d.m.includes(i)}">${m}</button>`).join('')}</div></fieldset>
+    <div class="two"><label class="f" for="r-t">Minutos en total<input id="r-t" type="number" min="1" data-dr="t" value="${esc(d.t)}" inputmode="numeric"></label>
+    <label class="f" for="r-k"><span>Calorías por porción <span class="opt-l">(opcional)</span></span><input id="r-k" type="number" min="0" data-dr="k" value="${esc(d.k)}" inputmode="numeric"></label></div>
+    <fieldset class="fs"><legend>Ingredientes por persona</legend>
+      ${d.ing.map(([id,q],i)=>`<div class="irow"><select id="r-ing-${i}" data-dr="ing-${i}" aria-label="Ingrediente ${i+1}">${ings.map(x=>`<option value="${x}"${x===id?' selected':''}>${esc(ING[x][0])}</option>`).join('')}</select><label class="qty"><input type="number" min="0" step="any" data-dr="q-${i}" value="${esc(q)}" aria-label="Cantidad por persona" inputmode="decimal"><span>${unitIn(id)}</span></label><button type="button" class="btn sm ghost" data-drx="${i}">Quitar</button></div>`).join('')}
+      <div><button type="button" class="btn sm" id="adding">Agregar ingrediente</button></div></fieldset>
+    <label class="f" for="r-s"><span>Preparación <span class="opt-l">(un paso por línea)</span></span><textarea id="r-s" data-dr="steps" rows="4">${esc(d.steps)}</textarea></label>
+    <p class="hint" id="rerr"></p>
+    <div class="acts"><button type="submit" class="btn main">Guardar receta</button><button type="button" class="btn ghost" id="cancelrec">Cancelar</button></div></form>`}
+function saveDraft(){const d=S.draft,err=$('#rerr'),ing={};
+  d.ing.forEach(([id,q])=>{q=parseFloat(q);if(q>0&&ING[id]){const u=ING[id][1];ing[id]=(ing[id]||0)+(u==='kg'||u==='L'?q/1000:q)}});
+  const ids=Object.keys(ing);
+  if(!d.n.trim()){err.textContent='Ponle un nombre a la receta.';return}
+  if(!d.m.length){err.textContent='Marca al menos una comida.';return}
+  if(!ids.length){err.textContent='Agrega al menos un ingrediente con cantidad.';return}
+  const r={id:'u'+Date.now().toString(36),n:d.n.trim().slice(0,60),m:[...d.m].sort(),t:Math.max(1,Math.round(+d.t||30)),tools:[],st:[],dg:[],k:Math.max(0,Math.round(+d.k||0)),p:0,c:0,f:0,ing,img:[d.dish,ids[0],ids[1]||ids[0]],steps:d.steps.split('\n').map(x=>x.trim()).filter(Boolean),mine:true};
+  S.mine.push(r);RECIPES.push(r);RX[r.id]=r;S.draft=null;render();toast('Receta guardada. Ya puede salir en tu plan.')}
+function cardHtml(r,n,foot=''){const a=A(),P=portions(),f=flags(r),tg=[],fav=!!S.fav[r.id],steps=r.steps||PREP[r.id]||[];
+  const pTxt=String(Math.round(P*10)/10).replace('.',',');
+  if(r.mine)tg.push('Tuya');
+  r.st.forEach(s=>{const x=STYLES.find(y=>y[0]===s);if(x)tg.push(x[1])});if(!/[cp]/.test(f))tg.push('Vegetariana');r.dg.forEach(d=>{const x=DIETS.find(y=>y[0]===d);if(x)tg.push(x[1])});
+  return `<article class="card"><div class="art" style="--ab:${ARTBG[n%5]}">${bub(r.img[1])}${ic(r.img[0],'big')}${bub(r.img[2])}<button type="button" class="fav" data-fav="${r.id}" aria-pressed="${fav}" aria-label="${fav?'Quitar de favoritas':'Guardar en favoritas'}">${HEART}</button></div><div class="in"><h3>${esc(r.n)}</h3>
+    <p class="meta2">${r.t} min${r.tools.length?', '+r.tools.map(t=>TOOLS.find(x=>x[0]===t)[1].toLowerCase()).join(' y '):''}${r.mine&&r.k?`, ${r.k} kcal por porción`:''}</p>
+    ${tg.length?`<div class="tags">${tg.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`:''}
+    ${r.mine?'':`<div class="mac"><span><b>${r.k}</b>kcal</span><span><b>${r.p} g</b>proteína</span><span><b>${r.c} g</b>carbos</span><span><b>${r.f} g</b>grasa</span></div>`}
+    ${foot}
+    <details><summary>Ingredientes para ${pTxt} porciones</summary><ul>${Object.keys(r.ing).map(i=>`<li>${esc(ING[i][0])}: ${qtyTxt(i,r.ing[i]*P)}${a.pantry.includes(i)?' (ya lo tienes)':''}</li>`).join('')}</ul></details>
+    ${steps.length?`<details><summary>Preparación</summary><ol>${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}</div></article>`}
+/* ---------- Caja rápida ---------- */
+// [clave, nombre, detalle, ícono, moneda en que se paga, pide referencia]
+const PAY=[['efcop','Efectivo en pesos','Pagas al cajero','monedas','COP',false],['efusd','Efectivo en dólares','Pagas al cajero','billete','USD',false],
+ ['pos','Tarjeta en punto de venta','Débito o crédito, en caja','tarjeta','VES',false],['pm','Pago móvil','Pagas desde tu banco ahora','movil','VES',true],['zelle','Zelle o transferencia','Pagas desde tu banco ahora','banco','USD',true]];
+const payOf=k=>PAY.find(p=>p[0]===k);
+function cartLines(){const g=agg(),a=A();return Object.keys(g).filter(i=>!a.pantry.includes(i)).map(i=>[i,qtyTxt(i,g[i]),lineCost(i,g[i])])}
+const cartSig=()=>A().store+'|'+cartLines().map(l=>l[0]+':'+l[1]+':'+l[2].toFixed(2)).join(',');
+function makeOrder(){const a=A(),p=payOf(S.pay),idx=String(Object.keys(STORES).indexOf(a.store)+1).padStart(2,'0');
+  const code=idx+String(Date.now()).slice(-8)+String(Math.floor(Math.random()*100)).padStart(2,'0');
+  S.order={code,store:storeName(a.store),at:new Date().toLocaleString('es-VE',{dateStyle:'medium',timeStyle:'short'}),lines:cartLines(),total:total(),pay:p[0],ref:p[5]?S.payRef.trim():'',sig:cartSig()};S.order.qr=orderPayload(S.order)}
+function cajaHtml(){
+  const a=A(),lines=cartLines(),t=total(),p=payOf(S.pay);
+  if(S.order)return ticketHtml(S.order);
+  if(!lines.length)return '<p class="empty">Tu carrito está vacío.</p>';
+  const cur=p?p[4]:S.disp;
+  return `<div class="caja"><div>
+    <h2 class="h2">¿Cómo vas a pagar?</h2>
+    <p class="lead">Recibes un código QR con tu compra completa. El cajero lo escanea y la carga de una sola vez en lugar de pasar producto por producto.</p>
+    <div class="tiles">${PAY.map(x=>tile('pay',x[0],x[1],x[2],S.pay===x[0],x[3])).join('')}</div>
+    ${p&&p[5]?`<label class="f ref" for="f-ref">Número de referencia<input id="f-ref" data-in="payRef" inputmode="numeric" autocomplete="off" value="${esc(S.payRef)}" placeholder="Ej. 004512"></label><p class="lead sm">Paga el monto exacto desde tu banco y anota la referencia. El cajero la verifica antes de entregarte la compra. Mesa Llena nunca te pide claves ni datos de tarjeta.</p>`:''}
+  </div>
+  <aside class="osum"><h3>Resumen del pedido</h3><p class="lead sm">${esc(storeName(a.store))}, ${plural(lines.length,'producto','productos')}</p>
+    <ul>${lines.map(l=>`<li><span>${esc(ING[l[0]][0])} <small>${esc(l[1])}</small></span><span>${money(l[2],cur)}</span></li>`).join('')}</ul>
+    <div class="t"><span>A pagar</span><span>${money(t,cur)}</span></div>
+    <p class="alt">${CUR.map(x=>x[0]).filter(c=>c!==cur).map(c=>money(t,c)).join(' / ')}</p>
+    <button class="btn main wide" id="mkcode" type="button"${p?'':' disabled'}>Generar código de caja</button>
+    ${p?'':'<p class="hint">Elige una forma de pago.</p>'}
+  </aside></div>`}
+function ticketHtml(o){
+  const p=payOf(o.pay),stale=o.sig!==cartSig();
+  return `${stale?`<div class="stale"><span><b>Tu carrito cambió</b> después de generar este código.</span><button class="btn sm" id="neworder" type="button">Generar otro</button></div>`:''}
+  <div class="ticket">
+    <div class="tk-hd">${LOGO}<div><b>Caja rápida</b><small>${esc(o.store)}, ${esc(o.at)}</small></div></div>
+    <p class="tk-msg">Muéstrale este código al cajero</p>
+    ${qrHtml(o.qr||(o.qr=orderPayload(o)))}
+    <p class="tk-code">${o.code.replace(/(\d{4})(?=\d)/g,'$1 ')}</p>
+    <div class="tk-rows">
+      <div><span>Productos</span><b>${o.lines.length}</b></div>
+      <div><span>Forma de pago</span><b>${p[1]}</b></div>
+      ${o.ref?`<div><span>Referencia</span><b>${esc(o.ref)}</b></div>`:''}
+      <div class="tk-big"><span>A pagar</span><b>${money(o.total,p[4])}</b></div>
+      <div><small>${CUR.map(x=>x[0]).filter(c=>c!==p[4]).map(c=>money(o.total,c)).join(' / ')}</small></div>
+    </div>
+    <p class="tk-st">${p[5]?(o.ref?'Pago enviado. El cajero verifica la referencia.':'Falta la referencia. El cajero te la pedirá.'):'Pendiente de pago en caja'}</p>
+    <details><summary>Detalle para el cajero</summary><table>${o.lines.map(l=>`<tr><td>${esc(ING[l[0]][0])}, ${esc(l[1])}</td><td>${money(l[2],p[4])}</td></tr>`).join('')}</table></details>
+  </div>
+  <div class="tk-acts"><button class="btn" id="neworder" type="button">Cambiar forma de pago</button></div>`}
+
+let ADMIN=false;
+function render(){const v=S.view==='admin'&&!ADMIN?'welcome':S.view;
+  if(v==='welcome')renderWelcome();else if(v==='admin')renderAdmin();else if(v==='wizard')renderWizard();else renderResult();save()}
+
+/* ---------- Bienvenida ---------- */
+const when=iso=>{try{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('es-VE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}catch(e){return ''}};
+function savings(){const g=agg(),a=A();return Object.keys(g).filter(i=>!a.pantry.includes(i)&&OFF[i]>0).reduce((s,i)=>s+buyQty(i,g[i])*fullPrice(i)*mult()*OFF[i]/100,0)}
+function renderWelcome(){
+  const offs=Object.keys(ING).filter(i=>OFF[i]>0&&!OUT.has(i)).sort((x,y)=>OFF[y]-OFF[x]).slice(0,10),has=S.plan.length>0;
+  $('#app').innerHTML=`${barHtml()}<main class="wel"><div class="wel-g"><div>
+    <h1>${PILOT?`Tu mercado de la semana en ${esc(STORES.piloto[0])}`:'Tu mercado de la semana, resuelto'}</h1>
+    <p class="lede">Responde unas preguntas y te armamos las recetas de cada día, la lista de compras con precios ${OFFICIAL?'del día':'de referencia'} y un código para pasar rápido por caja.</p>
+    <div class="acts"><button class="btn main lg" id="start" type="button">${has?'Armar un plan nuevo':'Empezar'}</button>${has?'<button class="btn lg" id="resume" type="button">Ver mi plan</button>':''}</div>
+    <p class="fine">${OFFICIAL?`Precios actualizados el ${esc(when(CFG.updated))}.`:'Precios de referencia aproximados.'} Tus respuestas se guardan solo en este dispositivo.</p></div>
+    <ol class="how"><li><span class="hn">1</span><div><b>Cuéntanos cómo comen en casa</b><p>Cuántos son, qué les gusta, alergias y presupuesto. Toma unos 2 minutos.</p></div></li>
+    <li><span class="hn">2</span><div><b>Recibe tus recetas y tu carrito</b><p>Un plan para cada día y la lista exacta de lo que hay que comprar, sin pasarte del presupuesto.</p></div></li>
+    <li><span class="hn">3</span><div><b>Paga rápido en caja</b><p>Muestras un código QR y el cajero carga toda la compra de una vez.</p></div></li></ol></div>
+    ${offs.length?`<section class="offs"><h2 class="h2">Ofertas de esta semana</h2><p class="lead sm">Las recetas que las aprovechan salen primero en tu plan.</p><div class="offrow">${offs.map(i=>`<div class="offc">${bub(i)}<b>${esc(ING[i][0])}</b><span class="off">-${OFF[i]}%</span><small>${money(price(i)*mult())} por ${ING[i][1]}</small></div>`).join('')}</div></section>`:''}
+  </main>`}
+
+/* ---------- Código QR del pedido ---------- */
+const chk=s=>{let h=7;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))%999983;return h};
+function orderPayload(o){const g=agg();const body=['ML1',o.code,o.pay,String(o.ref||'').replace(/[^\dA-Za-z-]/g,''),Math.round(o.total*100),o.lines.map(l=>l[0]+':'+(+buyQty(l[0],g[l[0]]||0).toFixed(3))).join(',')].join('|');return body+'|'+chk(body)}
+function qrHtml(t){try{if(!t||typeof qrcode!=='function')throw 0;const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;
+  return `<svg class="qr" viewBox="-4 -4 ${n+8} ${n+8}" role="img" aria-label="Código QR del pedido"><rect x="-4" y="-4" width="${n+8}" height="${n+8}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+  catch(e){return '<p class="tk-msg">No se pudo dibujar el código QR. Dicta al cajero el número de abajo.</p>'}}
+function decodeScan(t){t=String(t||'').trim();const k=t.lastIndexOf('|');
+  if(!t.startsWith('ML1|')||k<0)return {err:'Este código no es un pedido de Mesa Llena.'};
+  const body=t.slice(0,k);if(String(chk(body))!==t.slice(k+1))return {err:'El código llegó incompleto. Vuelve a escanearlo.'};
+  const f=body.split('|');const lines=(f[5]||'').split(',').filter(Boolean).map(x=>{const [i,q]=x.split(':');return [i,+q]}).filter(([i,q])=>isIng(i)&&q>0);
+  return {code:String(f[1]||''),pay:f[2],ref:String(f[3]||''),total:(+f[4]||0)/100,lines}}
+function qtyShow(i,q){const u=ING[i][1];if(COUNT[u])return q+' '+(q===1?{unid:'unid.',lata:'lata',manojo:'manojo',cabeza:'cabeza',paq:'paquete'}[u]:COUNT[u]);return q<1?Math.round(q*1000)+(u==='kg'?' g':' ml'):fmt(q)+' '+u}
+
+/* ---------- Panel del supermercado ---------- */
+const RESET=':root{color-scheme:light;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+const CURL={COP:'pesos',USD:'dólares',VES:'bolívares'};
+let ADM=null,ATAB='precios',AQ='',ACUR='VES',IMP=null,IMPTXT='',IMPCUR='VES',LAST=null;
+const arate=c=>c==='USD'?1:(+(ADM||CFG).rates[c]||1);
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function num(s){s=String(s==null?'':s).trim().replace(/[^\d,.-]/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  else if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(s.includes(','))s=s.replace(',','.');const n=parseFloat(s);return isFinite(n)?n:NaN}
+function normCfg(c){const st=c.store||{},rt=c.rates||{},o={v:1,store:{name:String(st.name||'').trim().slice(0,60),zone:String(st.zone||'').trim().slice(0,60)},rates:{COP:+rt.COP>0?+rt.COP:4000,VES:+rt.VES>0?+rt.VES:300},items:{}};
+  Object.keys(ING).forEach(i=>{const x=c.items&&Object.prototype.hasOwnProperty.call(c.items,i)?c.items[i]:null;if(!x)return;const y={};
+    if(+x.p>0&&Math.abs(+x.p-BASE[i])>1e-9)y.p=Math.round(+x.p*1e4)/1e4;if(+x.off>0)y.off=Math.min(90,Math.round(+x.off));if(x.out)y.out=true;if(x.sku)y.sku=String(x.sku).trim().slice(0,40);
+    if(Object.keys(y).length)o.items[i]=y});return o}
+function admGet(){if(!ADM){ADM=normCfg(CFG);try{const d=JSON.parse(sessionStorage.getItem('ml-adm')||'null');if(d&&d.cfg)ADM=normCfg(d.cfg)}catch(e){}}return ADM}
+const admSave=()=>{try{sessionStorage.setItem('ml-adm',JSON.stringify({cfg:ADM}))}catch(e){}};
+const it=i=>ADM.items[i]||(ADM.items[i]={});
+function diffCount(){const a=normCfg(ADM),b=normCfg(CFG);let n=0;Object.keys(ING).forEach(i=>{if(JSON.stringify(a.items[i]||{})!==JSON.stringify(b.items[i]||{}))n++});
+  if(JSON.stringify(a.store)!==JSON.stringify(b.store))n++;if(JSON.stringify(a.rates)!==JSON.stringify(b.rates))n++;return n}
+function pubHtml(){const n=diffCount();return `<b>${n?plural(n,'cambio sin publicar','cambios sin publicar'):'Sin cambios pendientes'}</b><div class="acts"><button class="btn main" id="apub" type="button"${n?'':' disabled'}>Publicar cambios</button><button class="btn ghost" id="adisc" type="button"${n?'':' disabled'}>Descartar</button></div><p class="hint" id="apubmsg"></p>`}
+function renderAdmin(){admGet();
+  $('#app').innerHTML=`${barHtml()}<section class="sum"><div class="sum-g"><div><h1>Panel del supermercado</h1><p class="lede" style="margin-bottom:0">Lo que publiques aquí lo ven al instante todas las personas que abren la app. ${CFG.updated?`Última publicación: ${esc(when(CFG.updated))}.`:'Todavía no hay precios publicados: la app usa precios de referencia.'}</p></div><div class="pubbox" id="pubbox">${pubHtml()}</div></div></section>
+  <div class="page"><div class="tabs" role="tablist">${[['precios','Precios y ofertas'],['tienda','Tienda y tasa'],['caja','Lector de caja']].map(([k,l])=>`<button role="tab" type="button" data-atab="${k}" aria-selected="${ATAB===k}">${l}</button>`).join('')}</div>
+  <section class="pane" role="tabpanel">${ATAB==='precios'?admPrecios():ATAB==='tienda'?admTienda():admCaja()}</section></div>`;
+  if(ATAB==='caja'){const s=$('#scan');if(s)s.focus({preventScroll:true})}}
+function admRows(){const q=norm(AQ),r=arate(ACUR),base=normCfg(CFG).items,cur=normCfg(ADM).items;
+  const ids=Object.keys(ING).filter(i=>!q||norm(ING[i][0]).includes(q)||norm((ADM.items[i]||{}).sku).includes(q)).sort((x,y)=>ING[x][3].localeCompare(ING[y][3])||ING[x][0].localeCompare(ING[y][0]));
+  if(!ids.length)return `<tr><td colspan="5" class="empty">Ningún producto coincide con "${esc(AQ)}".</td></tr>`;
+  return ids.map(i=>{const x=ADM.items[i]||{},v=(+x.p>0?+x.p:BASE[i])*r,chg=JSON.stringify(cur[i]||{})!==JSON.stringify(base[i]||{}),nm=esc(ING[i][0]);
+    return `<tr class="${chg?'chg':''}"><td data-l="Producto"><div class="pn">${bub(i)}<span><b>${nm}</b><small>${CAT[ING[i][3]]}, por ${ING[i][1]}</small></span></div></td>
+    <td data-l="Código"><input data-a="sku" data-i="${i}" value="${esc(x.sku||'')}" placeholder="Sin código" aria-label="Código de ${nm} en tu sistema" autocomplete="off"></td>
+    <td data-l="Precio en ${CURL[ACUR]}"><input type="number" min="0" step="any" data-a="p" data-i="${i}" value="${ACUR==='COP'?Math.round(v):Math.round(v*100)/100}" aria-label="Precio de ${nm} en ${CURL[ACUR]}" inputmode="decimal"></td>
+    <td data-l="Oferta %"><input type="number" min="0" max="90" step="1" data-a="off" data-i="${i}" value="${x.off||''}" placeholder="0" aria-label="Descuento de ${nm}" inputmode="numeric"></td>
+    <td data-l="Disponible"><input type="checkbox" data-a="out" data-i="${i}"${x.out?'':' checked'} aria-label="${nm} disponible"></td></tr>`}).join('')}
+function admPrecios(){return `<div class="atools"><input type="search" id="aq" value="${esc(AQ)}" placeholder="Buscar producto o código" aria-label="Buscar producto o código" autocomplete="off"><div class="seg" role="group" aria-label="Moneda de los precios">${CUR.map(([c,l])=>`<button type="button" data-acur="${c}" aria-pressed="${ACUR===c}">${l}</button>`).join('')}</div><label class="btn sm" for="acsv">Importar CSV</label><input type="file" id="acsv" accept=".csv,text/csv,.txt,text/plain" hidden><button class="btn sm" id="aexp" type="button">Descargar plantilla</button></div>
+  ${IMP?impHtml():'<p class="lead sm" style="margin:0 0 16px">Escribe el código de cada producto tal como aparece en tu sistema. Con eso puedes importar la lista de precios que exporta tu sistema, y el cajero ve tus códigos al escanear un pedido.</p>'}
+  <div class="scroll"><table class="atab stack"><thead><tr><th>Producto</th><th>Código en tu sistema</th><th>Precio en ${CURL[ACUR]}</th><th>Oferta %</th><th>Disponible</th></tr></thead><tbody id="atbody">${admRows()}</tbody></table></div>`}
+function parseCSV(t){t=String(t).replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'',d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':(first.includes('\t')?'\t':',');
+  const rows=[];let r=[],f='',q=false;
+  for(let k=0;k<t.length;k++){const c=t[k];if(q){if(c==='"'){if(t[k+1]==='"'){f+='"';k++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[k+1]==='\n')k++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>String(y).trim()))}
+function buildImp(){const rows=parseCSV(IMPTXT);if(rows.length<2)return {err:'El archivo no tiene filas de productos.'};
+  const h=rows[0].map(norm),find=re=>h.findIndex(x=>re.test(x));
+  const ci=find(/^id app$/),cc=find(/^(codigo|cod|sku|referencia|ref|barras|codigo de barras|ean)\b/),cp=find(/(precio|price|pvp|monto)/),cn=find(/(producto|descripcion|nombre|articulo)/),co=find(/(oferta|descuento)/),cd=find(/(disponible|existencia|stock)/);
+  if(cp<0||(ci<0&&cc<0&&cn<0))return {err:'No encontré una columna de precio y otra de código o nombre. Columnas del archivo: '+rows[0].join(', ').slice(0,200)};
+  const bySku=new Map(),byName=new Map();Object.keys(ING).forEach(i=>{const s=(ADM.items[i]||{}).sku;if(s)bySku.set(norm(s),i);byName.set(norm(ING[i][0]),i)});
+  const r=arate(IMPCUR),ch=[],seen=new Set();let miss=0,bad=0;
+  rows.slice(1).forEach(row=>{const cell=k=>k>=0&&row[k]!=null?String(row[k]).trim():'';
+    const id=ci>=0&&isIng(cell(ci))?cell(ci):(cc>=0&&bySku.get(norm(cell(cc))))||(cn>=0&&byName.get(norm(cell(cn))))||null;
+    if(!id||seen.has(id)){miss++;return}seen.add(id);
+    const v=num(cell(cp));if(!(v>0)){bad++;return}
+    const x=ADM.items[id]||{},c={i:id,old:+x.p>0?+x.p:BASE[id],nu:v/r};
+    if(ci>=0&&cc>=0&&cell(cc))c.sku=cell(cc).slice(0,40);
+    if(co>=0&&cell(co)!=='')c.off=Math.max(0,Math.min(90,Math.round(num(cell(co))||0)));
+    if(cd>=0&&cell(cd)!=='')c.out=/^(no|0|false|agotado|n)$/i.test(cell(cd));
+    ch.push(c)});
+  return {ch,miss,bad}}
+function impHtml(){const m=IMP;
+  if(m.err)return `<div class="imp"><h3>No se pudo leer el archivo</h3><p class="lead sm" style="margin:0">${esc(m.err)}</p><div class="acts"><button class="btn sm" id="impx" type="button">Cerrar</button></div></div>`;
+  const rr=arate(ACUR),fm=u=>ACUR==='COP'?Math.round(u*rr).toLocaleString('es-CO'):fmt(u*rr),diff=m.ch.filter(c=>Math.abs(c.nu-c.old)/c.old>.001);
+  return `<div class="imp"><h3>Revisa antes de aplicar</h3>
+  <div class="acts" style="align-items:center"><span class="lead sm" style="margin:0">Los precios del archivo están en</span><div class="seg" role="group" aria-label="Moneda del archivo">${CUR.map(([c,l])=>`<button type="button" data-impcur="${c}" aria-pressed="${IMPCUR===c}">${l}</button>`).join('')}</div></div>
+  <p style="margin:0">${plural(m.ch.length,'producto de la app coincide','productos de la app coinciden')} y ${plural(diff.length,'cambia','cambian')} de precio.${m.miss?' '+plural(m.miss,'fila no corresponde','filas no corresponden')+' a productos de la app y se ignoran.':''}${m.bad?' '+plural(m.bad,'fila tiene','filas tienen')+' un precio que no se pudo leer.':''}${IMPCUR==='VES'?' Los precios en bolívares se convierten con la tasa de la pestaña Tienda y tasa: actualízala primero.':''}</p>
+  ${diff.length?`<div class="scroll"><table><thead><tr><th>Producto</th><th class="n">Antes (${CURL[ACUR]})</th><th class="n">Ahora</th><th class="n">Cambio</th></tr></thead><tbody>${diff.map(c=>{const pc=(c.nu/c.old-1)*100;return `<tr><td>${esc(ING[c.i][0])}</td><td class="n">${fm(c.old)}</td><td class="n">${fm(c.nu)}</td><td class="n${Math.abs(pc)>=50?' big':''}">${pc>0?'+':''}${Math.round(pc)}%</td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${diff.some(c=>Math.abs(c.nu/c.old-1)>=.5)?'<p class="lead sm" style="margin:0">Los cambios en rojo son de 50% o más. Confirma que la moneda del archivo es la correcta.</p>':''}
+  <div class="acts"><button class="btn main sm" id="impok" type="button"${m.ch.length?'':' disabled'}>Aplicar a ${plural(m.ch.length,'producto','productos')}</button><button class="btn ghost sm" id="impx" type="button">Cancelar</button></div></div>`}
+async function admExport(){const r=arate(ACUR),dec=v=>ACUR==='COP'?String(Math.round(v)):(Math.round(v*100)/100).toFixed(2).replace('.',','),q=s=>/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  const lines=[['id_app','producto','unidad','codigo','precio','oferta_pct','disponible'].join(';')].concat(Object.keys(ING).map(i=>{const x=ADM.items[i]||{};return [i,ING[i][0],ING[i][1],x.sku||'',dec((+x.p>0?+x.p:BASE[i])*r),x.off||0,x.out?'no':'si'].map(v=>q(String(v))).join(';')}));
+  try{const d=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null;if(!d)throw {code:'unavailable'};await d.save({filename:`precios-mesa-llena-${ACUR.toLowerCase()}.csv`,data:'﻿'+lines.join('\r\n')});toast('Plantilla descargada')}
+  catch(e){if(e&&e.code==='declined')return;try{await navigator.clipboard.writeText(lines.join('\n'));toast('No se pudo descargar. Copié la tabla al portapapeles.')}catch(_){toast('No se pudo descargar en esta vista')}}}
+function admTienda(){const s=ADM.store,r=ADM.rates;return `<div class="rform">
+  <div class="two"><label class="f" for="a-n">Nombre del supermercado<input id="a-n" data-s="name" value="${esc(s.name)}" placeholder="Ej. Supermercado La Concordia" maxlength="60" autocomplete="off"></label><label class="f" for="a-z">Zona<input id="a-z" data-s="zone" value="${esc(s.zone)}" placeholder="Ej. Barrio Obrero, San Cristóbal" maxlength="60" autocomplete="off"></label></div>
+  <p class="lead sm" style="margin:-8px 0 0">Con un nombre, la app deja de preguntar dónde compras y usa solo tus precios. Déjalo vacío para la versión general con varios mercados.</p>
+  <div class="two"><label class="f" for="a-ves">Bolívares por 1 US$<input id="a-ves" type="number" min="0.01" step="any" data-r="VES" value="${r.VES}" inputmode="decimal"></label><label class="f" for="a-cop">Pesos colombianos por 1 US$<input id="a-cop" type="number" min="1" step="any" data-r="COP" value="${r.COP}" inputmode="decimal"></label></div>
+  <p class="lead sm" style="margin:-8px 0 0">Usa la tasa que aplicas en tus cajas, por ejemplo la oficial del BCV del día. Al publicar, todos los clientes ven los precios con esta tasa.</p></div>`}
+function admCaja(){return `<div class="lector"><label class="f" for="scan">Código del pedido<input id="scan" autocomplete="off" placeholder="Escanea el QR del cliente o pega el texto"></label><p class="lead sm">Con un lector de códigos 2D conectado por USB, el pedido se escribe aquí solo al escanear. Si lo pegas a mano, presiona Enter.</p></div>${LAST?orderHtml(LAST):''}`}
+function orderHtml(o){if(o.err)return `<p class="warn">${esc(o.err)}</p>`;
+  const p=payOf(o.pay)||PAY[0],c=p[4],m=PILOT?1:mult();let t=0;
+  const rows=o.lines.map(([i,q])=>{const s=q*price(i)*m;t+=s;return `<tr><td>${esc(SKU[i]||'Sin código')}</td><td>${esc(ING[i][0])}${OFF[i]?`<span class="off">-${OFF[i]}%</span>`:''}</td><td class="n">${qtyShow(i,q)}</td><td class="n">${money(s,c)}</td></tr>`}).join('');
+  const dif=o.total>0&&Math.abs(t-o.total)/o.total>.01;
+  return `<div class="ord"><div class="ord-h"><b>${esc(o.code.replace(/(\d{4})(?=\d)/g,'$1 '))}</b><span>${esc(p[1])}${o.ref?', referencia '+esc(o.ref):''}</span></div>
+  <div class="scroll"><table><thead><tr><th>Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Subtotal</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="t"><span>Total</span><span>${money(t,c)}</span></div>
+  ${dif?`<p class="warn" style="margin:0">El cliente vio ${money(o.total,c)}. La diferencia viene de precios publicados después de que generó su código.</p>`:''}
+  <div class="acts"><button class="btn sm" id="ordcopy" type="button">Copiar códigos y cantidades</button><button class="btn sm ghost" id="ordx" type="button">Limpiar</button></div></div>`}
+function adminClick(el){admGet();
+  if(el.dataset.atab){ATAB=el.dataset.atab;render();return}
+  if(el.dataset.acur){ACUR=el.dataset.acur;render();return}
+  if(el.dataset.impcur){IMPCUR=el.dataset.impcur;IMP=buildImp();render();return}
+  if(el.id==='impx'){IMP=null;render();return}
+  if(el.id==='impok'&&IMP&&IMP.ch){const n=IMP.ch.length;IMP.ch.forEach(c=>{const x=it(c.i);x.p=c.nu;if(c.sku)x.sku=c.sku;if(c.off!==undefined)x.off=c.off;if(c.out!==undefined)x.out=c.out});IMP=null;admSave();render();toast(`${plural(n,'producto actualizado','productos actualizados')}. Falta publicar.`);return}
+  if(el.id==='aexp'){admExport();return}
+  if(el.id==='adisc'){if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Toca otra vez para descartar';return}ADM=null;IMP=null;try{sessionStorage.removeItem('ml-adm')}catch(e){}render();toast('Cambios descartados');return}
+  if(el.id==='apub'){admPublish(el);return}
+  if(el.id==='ordcopy'&&LAST&&LAST.lines){const txt=LAST.lines.map(([i,q])=>(SKU[i]||ING[i][0])+'\t'+q).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}return}
+  if(el.id==='ordx'){LAST=null;render();return}}
+function adminInput(e){const t=e.target;admGet();
+  if(t.id==='aq'){AQ=t.value;const b=$('#atbody');if(b)b.innerHTML=admRows();return}
+  if(t.id==='scan'||t.id==='acsv')return;
+  const i=t.dataset.i,a=t.dataset.a;
+  if(a&&isIng(i)){const x=it(i);
+    if(a==='sku')x.sku=t.value.trim().slice(0,40);
+    else if(a==='p'){const n=parseFloat(t.value);if(n>0)x.p=n/arate(ACUR);else delete x.p}
+    else if(a==='off')x.off=Math.max(0,Math.min(90,Math.round(+t.value||0)));
+    else if(a==='out')x.out=!t.checked}
+  else if(t.dataset.s)ADM.store[t.dataset.s]=t.value.slice(0,60);
+  else if(t.dataset.r){const n=parseFloat(t.value);if(n>0)ADM.rates[t.dataset.r]=n}
+  else return;
+  admSave();const pb=$('#pubbox');if(pb)pb.innerHTML=pubHtml()}
+function adminChange(e){const t=e.target;
+  if(t.id==='acsv'){const f=t.files&&t.files[0];t.value='';if(!f)return;if(f.size>5e6){toast('El archivo pesa más de 5 MB');return}
+    f.text().then(x=>{admGet();IMPTXT=x;IMPCUR=ACUR;IMP=buildImp();render()},()=>toast('No se pudo leer el archivo'));return}
+  if(t.type==='checkbox')adminInput(e)}
+async function admPublish(btn){const say=s=>{const m=$('#apubmsg');if(m)m.textContent=s};
+  let art=null;try{art=window.claude&&typeof window.claude.use==='function'?await window.claude.use('artifact'):null}catch(e){}
+  if(!art){say('Esta vista no puede publicar. Abre la app en claude.ai con tu cuenta.');return}
+  const re=/(<script type="application\/json" id="ml-cfg">)[\s\S]*?(<\/script>)/;
+  if(!SRC0||!re.test(SRC0)){say('No se pudo preparar la página para publicar.');return}
+  const next=normCfg(ADM);next.updated=new Date().toISOString();
+  const json=JSON.stringify(next).replace(/</g,'\\u003c');
+  const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'+SRC0.replace(re,(m,a,b)=>a+json+b)+'</body></html>';
+  btn.disabled=true;say('Publicando…');try{sessionStorage.setItem('ml-pub','1')}catch(e){}
+  try{await art.publish(html)}catch(e){try{sessionStorage.removeItem('ml-pub')}catch(_){}btn.disabled=false;const c=e&&e.code;
+    say(c==='conflict'?'Alguien publicó otra versión justo antes. La página se va a recargar y tus cambios siguen aquí para publicarlos de nuevo.':c==='not_writer'||c==='not_granted'||c==='consent_required'?'Tu cuenta no tiene permiso de edición en esta app. Pide al dueño acceso de editor.':c==='rate_limited'?'Publicaste hace muy poco. Espera un minuto e intenta otra vez.':c==='too_large'?'La página quedó demasiado grande para publicarse.':'No se pudo publicar. Intenta de nuevo en un momento.')}}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},2400)}
+function go(i){S.step=Math.max(0,Math.min(STEPS.length-1,i));render();window.scrollTo(0,0);const h=$('#qt');if(h)h.focus({preventScroll:true})}
+
+/* ---------- Eventos ---------- */
+const app=$('#app');
+app.addEventListener('click',e=>{
+  const a=A(),el=e.target.closest('button');if(!el||el.disabled)return;
+  if(el.dataset.disp){S.disp=el.dataset.disp;render();return}
+  if(el.id==='home'||el.id==='asclient'){S.view='welcome';render();window.scrollTo(0,0);return}
+  if(el.id==='start'){S.view='wizard';go(0);return}
+  if(el.id==='resume'){S.view='result';render();window.scrollTo(0,0);return}
+  if(el.id==='admin'){S.view='admin';render();window.scrollTo(0,0);return}
+  if(S.view==='admin'){adminClick(el);return}
+  if(S.view==='wizard'){
+    if(el.id==='next'){if(S.step<STEPS.length-1)go(S.step+1);else{generate();S.view='result';S.tab='carrito';S.order=null;render();window.scrollTo(0,0)}return}
+    if(el.id==='back'){go(S.step-1);return}
+    if(el.dataset.jump){go(+el.dataset.jump);return}
+    if(el.dataset.ct){const f=el.dataset.ct;a[f]=Math.max(0,Math.min(12,a[f]+(+el.dataset.d)));render();return}
+    if(el.dataset.cur){const u=budgetUsd();a.cur=el.dataset.cur;a.budget=a.cur==='COP'?Math.round(u*RATE('COP')/1000)*1000:Math.round(u*RATE(a.cur)*100)/100;render();return}
+    const g=el.dataset.g,v=el.dataset.v;if(!g)return;
+    if(g==='store'||g==='effort'||g==='goal'){a[g]=v;if(g==='goal'){const x=GOALS.find(y=>y[0]===v);if(x[3]){a.kcal=x[3];a.prot={bajar:100,mantener:90,subir:130}[v]}}render();return}
+    if(g==='alldays'){a.days=a.days.length===7?[]:[0,1,2,3,4,5,6];render();return}
+    if(g==='weekdays'){a.days=[0,1,2,3,4];render();return}
+    if(g==='weekend'){a.days=[5,6];render();return}
+    if(g==='noallerg'){a.allergies=[];render();return}
+    const val=(g==='meals'||g==='days')?+v:v,arr=a[g],j=arr.indexOf(val);
+    if(j>=0)arr.splice(j,1);else arr.push(val);
+    render();return;
+  }
+  if(el.id==='edit'){S.view='wizard';S.order=null;go(0);return}
+  if(el.id==='regen'){generate();S.order=null;render();toast('Nuevas recetas dentro de tu presupuesto');return}
+  if(el.id==='gocaja'){S.tab='caja';render();const t=document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(el.dataset.fav){const id=el.dataset.fav;if(S.fav[id])delete S.fav[id];else S.fav[id]=true;render();toast(S.fav[id]?'Guardada en favoritas':'Quitada de favoritas');const b=document.querySelector(`[data-fav="${id}"]`);if(b)b.focus({preventScroll:true});return}
+  if(el.id==='newrec'){S.draft=newDraft();render();const n=$('#r-n');if(n)n.focus();return}
+  if(el.id==='cancelrec'){S.draft=null;render();return}
+  if(el.id==='adding'&&S.draft){S.draft.ing.push(['tomate','50']);render();const x=$('#r-ing-'+(S.draft.ing.length-1));if(x)x.focus({preventScroll:true});return}
+  if(el.dataset.drx&&S.draft){S.draft.ing.splice(+el.dataset.drx,1);render();return}
+  if(el.dataset.drm&&S.draft){const m=+el.dataset.drm,j=S.draft.m.indexOf(m);if(j>=0)S.draft.m.splice(j,1);else S.draft.m.push(m);render();return}
+  if(el.dataset.del){const id=el.dataset.del;if(pendingDel!==id){pendingDel=id;render();return}pendingDel=null;
+    S.mine=S.mine.filter(r=>r.id!==id);const j=RECIPES.findIndex(r=>r.id===id);if(j>=0)RECIPES.splice(j,1);delete RX[id];delete S.fav[id];
+    S.plan.forEach(s=>{if(s.id===id){const c=cands(s.m);s.id=c.length?c[Math.floor(Math.random()*c.length)].id:null;s.lock=false}});
+    S.order=null;render();toast('Receta eliminada');return}
+  if(el.dataset.g==='pay'){S.pay=el.dataset.v;render();return}
+  if(el.id==='mkcode'){if(!S.pay)return;makeOrder();render();toast('Código listo');return}
+  if(el.id==='neworder'){S.order=null;render();return}
+  if(el.dataset.tab){S.tab=el.dataset.tab;render();return}
+  if(el.id==='uncheck'){S.checked={};render();return}
+  if(el.id==='copy'){const txt=listText();
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}catch(err){toast('No se pudo copiar')}return}
+  if(el.classList.contains('slot')){const i=+el.dataset.i;if(i>=0)openSwap(i,el)}
+});
+app.addEventListener('input',e=>{
+  if(S.view==='admin'){adminInput(e);return}
+  const dr=e.target.dataset.dr;
+  if(dr&&S.draft){const d=S.draft,v=e.target.value;
+    if(dr.startsWith('ing-')){const i=+dr.slice(4);d.ing[i][0]=v;save();render();const x=$('#r-ing-'+i);if(x)x.focus({preventScroll:true});return}
+    if(dr.startsWith('q-')){d.ing[+dr.slice(2)][1]=v;save();return}
+    d[dr]=v;save();return}
+  const k=e.target.dataset.in;if(!k)return;const a=A(),v=e.target.value;
+  if(k==='payRef'){S.payRef=v.replace(/[^\dA-Za-z-]/g,'').slice(0,30);save();return}
+  if(k==='storeName'||k==='dislikeText')a[k]=v;
+  else if(k==='kcal')a.kcal=Math.max(0,+v||0);
+  else if(k==='prot')a.prot=Math.max(0,+v||0);
+  else if(k==='budget')a.budget=Math.max(0,parseFloat(v)||0);
+  else if(k==='rate.COP'){const n=parseFloat(v);if(n>0)a.rates.COP=n}
+  else if(k==='rate.VES'){const n=parseFloat(v);if(n>0)a.rates.VES=n}
+  refreshWizardBits();save();
+});
+app.addEventListener('change',e=>{
+  if(S.view==='admin'){adminChange(e);return}
+  const c=e.target.dataset.c;if(c){S.checked[c]=e.target.checked;render();const x=document.querySelector(`[data-c="${c}"]`);if(x)x.focus({preventScroll:true});return}
+  const p=e.target.dataset.p;if(p){const n=parseFloat(e.target.value);if(n>=0)S.prices[p]=n/RATE(S.disp)/mult();render()}
+});
+
+let swapI=-1,swapFrom=null;
+function closeSwap(){$('#ov').hidden=true;if(swapFrom&&document.contains(swapFrom))swapFrom.focus()}
+function openSwap(i,from){swapI=i;swapFrom=from;const s=S.plan[i],P=portions();
+  $('#ovt').textContent=`${MEALS[s.m]} del ${DAYS[s.d].toLowerCase()}`;
+  $('#ovl').innerHTML=`<div class="ovacts">${s.id?`<button type="button" class="btn sm" data-sw="lock">${s.lock?'Soltar esta receta':'Fijar esta receta'}</button>`:''}<button type="button" class="btn sm" data-sw="free"${s.free?' disabled':''}>Dejar libre</button></div><p class="ovn">Libre sirve para sobras o cuando comes fuera: no se compra nada para esa comida.</p>`+cands(s.m).sort((x,y)=>(S.fav[y.id]?1:0)-(S.fav[x.id]?1:0)||perServ(x)-perServ(y)).map(r=>`<button type="button" class="opt${r.id===s.id?' on':''}" data-r="${r.id}">${bub(r.img[0])}<b>${S.fav[r.id]?`<span class="hs">${HEART}</span>`:''}${esc(r.n)}</b><span>${money(perServ(r)*P)}</span><small>${r.t} min, ${r.k} kcal${r.dg.length?', '+r.dg.map(d=>DIETS.find(x=>x[0]===d)[1].toLowerCase()).join(', '):''}</small></button>`).join('');
+  $('#ov').hidden=false;$('#ovx').focus()}
+$('#ovx').addEventListener('click',closeSwap);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){closeSwap();return}const sw=e.target.closest('[data-sw]');if(sw&&!sw.disabled){const s=S.plan[swapI];if(sw.dataset.sw==='lock'){s.lock=!s.lock;toast(s.lock?'Receta fijada':'Receta suelta')}else{s.id=null;s.free=true;s.lock=true;toast('Comida libre')}$('#ov').hidden=true;S.order=null;render();return}
+  const o=e.target.closest('[data-r]');if(!o)return;const s=S.plan[swapI];s.id=o.dataset.r;s.lock=true;s.free=false;$('#ov').hidden=true;S.order=null;render();toast('Receta elegida y fijada')});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='rform'&&S.draft)saveDraft()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#ov').hidden){closeSwap();return}
+  if(e.key==='Enter'&&e.target.id==='scan'){e.preventDefault();LAST=decodeScan(e.target.value);render();return}
+  if(e.key==='Enter'&&S.view==='wizard'&&e.target.tagName!=='BUTTON'){const n=$('#next');if(n&&!n.disabled){e.preventDefault();n.click()}}});
+
+if(S.view==='result'&&!S.plan.length)S.view='wizard';
+try{if(sessionStorage.getItem('ml-pub')){sessionStorage.removeItem('ml-pub');sessionStorage.removeItem('ml-adm');setTimeout(()=>toast('Precios publicados. Ya los ven todos los clientes.'),400)}}catch(e){}
+render();
+(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const u=await window.claude.use('user');if(u&&await u.canEdit()){ADMIN=true;render()}}catch(e){}})();
+}
+</script>
+</body></html>
